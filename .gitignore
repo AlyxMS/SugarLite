@@ -1,9 +1,9 @@
 # Game Content
 files/*
-passages/*
+data/passages/*
+!data/passages/Start.html
+!data/passages/Start.js
 saves/*
-!passages/Start.html
-!passages/Start.js
 
 # Logs
 logs
