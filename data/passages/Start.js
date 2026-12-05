@@ -1,4 +1,3 @@
 export default function () {
-    console.log("START!!");
-    UTIL.on("#ball", () => UTIL.playPassage("lots of cum"));
+    UTIL.on("#content", () => UTIL.playPassage("Next"));
 };
