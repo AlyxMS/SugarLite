@@ -42,7 +42,7 @@ app.get("/api/passages", async (req, res) => {
 app.get("/api/passageScripts", async (req, res) => {
     try {
         const scriptFiles = await fs.promises.readdir(scriptDirectory, { recursive: true });
-        const scripts = scriptFiles.filter(filename => filename.endsWith(".js")).map(scriptFile => ({ name: path.basename(scriptFile, ".js"), url: `/data/scripts/${scriptFile}` }));
+        const scripts = scriptFiles.filter(filename => filename.endsWith(".js")).map(scriptFile => ({ name: path.basename(scriptFile, ".js"), url: `/data/passages/${scriptFile}` }));
         res.json(scripts);
     } catch (err) {
         console.error(err);
