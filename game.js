@@ -36,8 +36,9 @@ export async function master() {
     //Load Interface
     const storyInterface = await fetch("/api/interface").then(res => res.text());
     document.body.innerHTML = storyInterface;
+    (await import("./scripts/interface.js")).default();
     //Display Passage
     if (!sessionLoad()) playPassage(CORE.metadata.start);
 }
 
-master().catch(error => console.error("Failed to initialize game:", error));
+master().catch(err => console.error("Failed to initialize game:", err));

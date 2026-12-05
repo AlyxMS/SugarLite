@@ -1,6 +1,6 @@
 "use strict";
-const fs = require('fs');
-const path = require('path');
+const fs = require("fs");
+const path = require("path");
 const express = require("express");
 const { exec } = require("child_process");
 
@@ -12,11 +12,12 @@ const passageDirectory = path.join(DATA_DIR, "passages");
 const scriptDirectory = path.join(DATA_DIR, "passages");
 
 app.use(express.static(BASE_DIR));
+app.use(express.raw({ type: "application/json", limit: "10mb" }));
 
 app.get("/api/meta", async (req, res) => {
     try {
         const metadata = await fs.promises.readFile(path.join(DATA_DIR, "meta.json"), "utf8");
-        res.type('application/json').send(metadata);
+        res.type("application/json").send(metadata);
     } catch (err) {
         console.error(err);
         res.status(500).send("Failed to read metadata");
@@ -63,20 +64,15 @@ app.get("/api/interface", async (req, res) => {
 
 app.post("/api/save/:savename", async (req, res) => {
     try {
-        const chunks = [];
-        for await (const chunk of req) chunks.push(chunk);
-        const bodyBuffer = Buffer.concat(chunks);
-        //const body = bodyBuffer.toString("utf8");
-        //const data = JSON.parse(body);
         const savename = path.basename(req.params.savename);
         await fs.promises.mkdir(saveDirectory, { recursive: true });
         const file = path.join(saveDirectory, `${savename}.json`);
-        //await fs.promises.writeFile(file, body, "utf8");
-        await fs.promises.writeFile(file, bodyBuffer);
+        //Using express.raw
+        await fs.promises.writeFile(file, req.body);
         res.json({ success: true });
     } catch (err) {
         console.error(err);
-        res.status(500).json({ error: 'Failed to save game' });
+        res.status(500).json({ error: "Failed to save game" });
     }
 });
 
@@ -87,8 +83,8 @@ app.get("/api/save/:savename", async (req, res) => {
         res.type("json").sendFile(file);
     } catch (err) {
         console.error(err);
-        if (err.code === "ENOENT") return res.status(404).json({ error: 'Save not found' });
-        res.status(500).json({ error: 'Failed to load save' });
+        if (err.code === "ENOENT") return res.status(404).json({ error: "Save not found" });
+        res.status(500).json({ error: "Failed to load save" });
     }
 });
 

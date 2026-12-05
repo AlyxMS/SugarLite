@@ -3,9 +3,9 @@ import { playPassage } from "./utils.js";
 
 export async function saveData(gameData, slot) {
     const response = await fetch(`/api/save/${slot}`, {
-        method: 'POST',
+        method: "POST",
         headers: {
-            'Content-Type': 'application/json'
+            "Content-Type": "application/json"
         },
         body: JSON.stringify(gameData, replacer, "\t")
     });
@@ -16,7 +16,7 @@ export async function saveData(gameData, slot) {
 
 export async function save(slot) { return await saveData(CORE.State, slot); }
 
-export async function loadData(gameData) {
+export function loadData(gameData) {
     CORE.State = gameData;
     playPassage(CORE.State.passage);
 }
@@ -36,6 +36,7 @@ export function sessionLoad() {
     const sessionState = sessionStorage.getItem(CORE.metadata.uid);
     if (sessionState) {
         loadData(JSON.parse(sessionState, reviver));
+        console.log("Loaded session save.")
         return true;
     }
 }
