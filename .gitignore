@@ -3,6 +3,8 @@ files/*
 data/passages/*
 !data/passages/Start.html
 !data/passages/Start.js
+data/stylesheets/*
+!data/stylesheets/default.css
 saves/*
 
 # Logs
