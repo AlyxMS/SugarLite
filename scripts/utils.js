@@ -1,3 +1,5 @@
+import { sessionSave } from "./fetch.js";
+
 export function getPassage(passageName) {
     if (CORE.passages.has(passageName)) return CORE.passages.get(passageName);
     return {
@@ -19,6 +21,7 @@ export function playPassage(passageName) {
             console.error(`Error executing script for passage ${passageName}:`, err);
         }
     }
+    sessionSave();
 }
 
 export function on(selection, callback, event = "click", options = {}) {

@@ -1,4 +1,4 @@
-import { save, saveData, load } from "./scripts/fetch.js";
+import { save, saveData, load, loadData, sessionLoad } from "./scripts/fetch.js";
 import { classes } from "./scripts/json.js";
 import { getPassage, playPassage, on } from "./scripts/utils.js";
 
@@ -15,7 +15,8 @@ globalThis.UTIL = {
     playPassage,
     save,
     saveData,
-    load
+    load,
+    loadData
 }
 globalThis.V = CORE.State.variables;
 
@@ -36,7 +37,7 @@ export async function master() {
     const storyInterface = await fetch("/api/interface").then(res => res.text());
     document.body.innerHTML = storyInterface;
     //Display Passage
-    playPassage(CORE.metadata.start);
+    if (!sessionLoad()) playPassage(CORE.metadata.start);
 }
 
 master().catch(error => console.error("Failed to initialize game:", error));
