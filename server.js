@@ -1,15 +1,15 @@
 "use strict";
-const fs = require("fs");
-const path = require("path");
-const express = require("express");
-const { exec } = require("child_process");
+import fs from "node:fs";
+import path from "node:path";
+import express from "express";
+import { exec } from "node:child_process";
+import { fileURLToPath } from "node:url";
 
 const app = express();
-const BASE_DIR = __dirname;
+const BASE_DIR = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.join(BASE_DIR, "data");
 const saveDirectory = path.join(BASE_DIR, "saves");
 const passageDirectory = path.join(DATA_DIR, "passages");
-const scriptDirectory = path.join(DATA_DIR, "passages");
 
 app.use(express.static(BASE_DIR));
 app.use(express.raw({ type: "application/json", limit: "10mb" }));
@@ -42,7 +42,7 @@ app.get("/api/passages", async (req, res) => {
 
 app.get("/api/passageScripts", async (req, res) => {
     try {
-        const scriptFiles = await fs.promises.readdir(scriptDirectory, { recursive: true });
+        const scriptFiles = await fs.promises.readdir(passageDirectory, { recursive: true });
         const scripts = scriptFiles.filter(filename => filename.endsWith(".js")).map(scriptFile => ({ name: path.basename(scriptFile, ".js"), url: `/data/passages/${scriptFile}` }));
         res.json(scripts);
     } catch (err) {
@@ -62,11 +62,39 @@ app.get("/api/interface", async (req, res) => {
     }
 });
 
+app.get("/api/saves/:info", async (req, res) => {
+    try {
+        const saveFilenames = await fs.promises.readdir(saveDirectory);
+        const saveFiles = await Promise.all(saveFilenames.map(filename => fs.promises.readFile(path.join(saveDirectory, filename), "utf8")));
+        if (req.params.info === "metadata") {
+            const metadatas = saveFiles.map((saveFile, index) => ({ filename: path.basename(saveFilenames[index], ".json"), ...JSON.parse(saveFile).metadata }));
+            res.json(metadatas);
+        }
+        else res.json(saveFiles);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: "Failed to get saves" });
+    }
+});
+
+app.delete("/api/save/:savename", async (req, res) => {
+    try {
+        const savename = path.basename(req.params.savename);
+        const file = path.join(saveDirectory, `${savename}.json`);
+        await fs.promises.unlink(file);
+        res.json({ success: true });
+    } catch (err) {
+        console.error(err);
+        if (err.code === "ENOENT") return res.status(404).json({ error: "Save not found" });
+        res.status(500).json({ error: "Failed to delete save" });
+    }
+});
+
 app.post("/api/save/:savename", async (req, res) => {
     try {
         const savename = path.basename(req.params.savename);
-        await fs.promises.mkdir(saveDirectory, { recursive: true });
         const file = path.join(saveDirectory, `${savename}.json`);
+        await fs.promises.mkdir(saveDirectory, { recursive: true });
         //Using express.raw
         await fs.promises.writeFile(file, req.body);
         res.json({ success: true });

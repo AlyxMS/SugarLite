@@ -1,20 +1,29 @@
 import { reviver, replacer } from "./json.js";
 import { playPassage } from "./utils.js";
 
-export async function saveData(gameData, slot) {
+export async function saveData(gameData, slot, savename) {
+    const saveData = { ...gameData, metadata: { ...gameData.metadata, savename } };
     const response = await fetch(`/api/save/${slot}`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
         },
-        body: JSON.stringify(gameData, replacer, "\t")
+        body: JSON.stringify(saveData, replacer, "\t")
     });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error);
     return result.success;
 }
 
-export async function save(slot) { return await saveData(CORE.State, slot); }
+export async function save(slot, savename = "Autosave") {
+    if (!slot) {
+        const saves = (await getSaves()).map(metadata => metadata.filename);
+        let i = 1;
+        while (saves.includes(i.toString())) i++;
+        slot = i;
+    }
+    return await saveData(CORE.State, slot, savename);
+}
 
 export function loadData(gameData) {
     CORE.State = gameData;
@@ -26,6 +35,21 @@ export async function load(slot) {
     if (!response.ok) throw new Error("Failed to load save");
     const gameData = JSON.parse(await response.text(), reviver);
     loadData(gameData);
+}
+
+export async function deleteSave(slot) {
+    const response = await fetch(`/api/save/${slot}`, { method: "DELETE" });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error);
+    return result.success;
+}
+
+export async function getSaves(metadata = true) {
+    const request = metadata ? "/api/saves/metadata" : "/api/saves";
+    const response = await fetch(request);
+    if (!response.ok) throw new Error("Failed to get saves");
+    const data = JSON.parse(await response.text(), reviver);
+    return data;
 }
 
 export function sessionSave() {

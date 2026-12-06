@@ -3,9 +3,15 @@ files/*
 data/passages/*
 !data/passages/Start.html
 !data/passages/Start.js
+!data/passages/save.html
+!data/passages/save.js
 data/stylesheets/*
 !data/stylesheets/default.css
 saves/*
+
+# Tools
+concat.js
+project-dump.txt
 
 # Logs
 logs

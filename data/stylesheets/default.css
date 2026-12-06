@@ -1,7 +1,132 @@
+/* Universal */
 * {
     box-sizing: border-box;
 }
 
 body {
     margin: 0;
+}
+
+*[inert] {
+    user-select: none;
+}
+
+/* Story Interface */
+#interface {
+    inset: 0;
+    min-height: 100svh;
+    display: flex;
+}
+
+#interface,
+#dialog {
+    background-color: #202020;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #D0D0D0;
+}
+
+#sidebar {
+    min-width: 20rem;
+    max-width: 20%;
+    padding: 3rem;
+    border-right: 1px solid #606060;
+
+    div {
+        margin-bottom: 1rem;
+    }
+
+    #title {
+        font-size: 2rem;
+        font-weight: bold;
+    }
+
+    #buttons {
+        display: grid;
+
+        button {
+            background-color: inherit;
+            border: solid #606060 1px;
+            border-bottom: none;
+            color: inherit;
+            padding: 0.25rem;
+
+            &:hover {
+                background-color: #303030;
+            }
+
+            &:last-of-type {
+                border-bottom: 1px solid #606060;
+            }
+        }
+    }
+}
+
+/* Dialog */
+dialog {
+    border: 1px solid #606060;
+    min-width: 48rem;
+    max-width: 90vw;
+    max-height: 85vh;
+    padding: 0;
+    overflow: auto;
+
+    &::backdrop {
+        background-color: #00000000;
+        transition: background-color 250ms;
+    }
+
+    &[open]::backdrop {
+        background-color: #00000080;
+    }
+
+    @starting-style {
+        &[open]::backdrop {
+            background-color: #00000000;
+        }
+    }
+}
+
+/* Passage */
+#main {
+    padding: 3rem 3rem 0 3rem;
+}
+
+/* Saves */
+#save-interface {
+    display: grid;
+    padding: 0.25rem;
+    grid-template-columns: 1fr auto;
+    gap: 0.25rem;
+
+    #save-new-savename {
+        border: none;
+        border-radius: 0;
+        background-color: #303030;
+        color: #D0D0D0;
+
+        &:focus {
+            outline: 1px solid #A0A0A0;
+            background-color: #404040;
+        }
+    }
+
+    .save-filename {
+        line-height: 1.5;
+    }
+
+    .buttons {
+        display: flex;
+        gap: 0.25rem;
+    }
+
+    button {
+        background-color: inherit;
+        border: solid #606060 1px;
+        color: inherit;
+        padding: 0.25rem;
+
+        &:hover {
+            background-color: #303030;
+        }
+    }
 }

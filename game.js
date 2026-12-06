@@ -1,24 +1,36 @@
-import { save, saveData, load, loadData, sessionLoad } from "./scripts/fetch.js";
+import { save, saveData, load, loadData, sessionLoad, getSaves, deleteSave } from "./scripts/fetch.js";
 import { classes } from "./scripts/json.js";
-import { getPassage, playPassage, on } from "./scripts/utils.js";
+import { getPassage, playPassage, select, on, print, html } from "./scripts/utils.js";
+import { Dialog } from "./scripts/dialog.js";
 
 globalThis.CORE = {
     classes,
     State: {
         passage: "Start",
-        variables: {}
-    }
+        variables: {},
+        metadata: {
+            savename: "",
+            version: "1.0"
+        }
+    },
+    saves: []
 };
 globalThis.UTIL = {
-    on,
-    getPassage,
-    playPassage,
     save,
     saveData,
     load,
-    loadData
+    loadData,
+    getSaves,
+    deleteSave,
+    getPassage,
+    playPassage,
+    select,
+    on,
+    print,
+    html,
+    Dialog
 }
-globalThis.V = CORE.State.variables;
+Object.defineProperty(globalThis, "V", { get() { return CORE.State.variables; } });
 
 export async function master() {
     //Load Metadata
@@ -36,7 +48,7 @@ export async function master() {
     //Load Interface
     const storyInterface = await fetch("/api/interface").then(res => res.text());
     document.body.innerHTML = storyInterface;
-    (await import("./scripts/interface.js")).default();
+    (await import("./data/interface.js")).default();
     //Display Passage
     if (!sessionLoad()) playPassage(CORE.metadata.start);
 }

@@ -24,12 +24,38 @@ export function playPassage(passageName) {
     sessionSave();
 }
 
-export function on(selection, callback, event = "click", options = {}) {
+export function select(selection) {
     let elements;
-    if (options === true) options = { once: true };
     if (typeof selection === "string") elements = document.querySelectorAll(selection);
     else if (selection instanceof Node) elements = [selection];
-    else if (selection instanceof NodeList || Array.isArray(selection)) elements = selection;
-    else return console.warn("Invalid selection for UTIL.on", selection);
-    elements.forEach(node => node.addEventListener(event, callback, options));
+    else if (isList(selection)) elements = selection;
+    else return console.warn("Invalid selection", selection);
+    return elements;
+};
+
+export function on(selection, callback, event = "click", options = {}) {
+    if (options === true) options = { once: true };
+    select(selection)?.forEach(node => node.addEventListener(event, callback, options));
+}
+
+export function print(selection, content) {
+    const targets = select(selection);
+
+    if (!targets?.length) return console.log("No valid targets to print", content);
+    const fragment = document.createDocumentFragment();
+
+    if (content instanceof Node) fragment.append(content);
+    else if (isList(content)) fragment.append(...content);
+    else fragment.append(html(content));
+
+    if (targets.length === 1) targets[0].append(fragment);
+    else targets.forEach(node => node.append(fragment.cloneNode(true)));
+}
+
+function isList(list) {
+    return list instanceof NodeList || list instanceof HTMLCollection || Array.isArray(list);
+}
+
+export function html(string) {
+    return document.createRange().createContextualFragment(string);
 }

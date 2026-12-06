@@ -1,0 +1,42 @@
+export default function () {
+    const saveInterface = document.getElementById("save-interface");
+    //New Save
+    const input = document.getElementById("save-new-savename");
+    const newSaveButton = document.getElementById("save-new-button");
+    UTIL.on(newSaveButton, async function () {
+        let savename = input.value;
+        if (!savename) savename = "New Save";
+        await UTIL.save(null, savename);
+        UTIL.Dialog.close();
+    });
+
+    //Existing saves
+    CORE.saves.forEach(metadata => {
+        let listing = UTIL.html(`
+        <span class="save-filename">${metadata.savename} - ${metadata.filename}.json</span>
+        <div class="buttons">
+            <button class="save-button-load">Load</button>
+            <button class="save-button-overwrite">Overwrite</button>
+            <button class="save-button-delete">Delete</button>
+        </div>
+        `);
+        UTIL.on(listing.querySelector(".save-button-load"), async function () {
+            await UTIL.load(metadata.filename);
+            UTIL.Dialog.close();
+        });
+        UTIL.on(listing.querySelector(".save-button-overwrite"), async function () {
+            await UTIL.save(metadata.filename);
+            UTIL.Dialog.close();
+        });
+        UTIL.on(listing.querySelector(".save-button-delete"), async function () {
+            await UTIL.deleteSave(metadata.filename);
+            await refreshSaveDialog();
+        });
+        saveInterface.append(listing);
+    });
+
+    async function refreshSaveDialog() {
+        CORE.saves = await UTIL.getSaves();
+        UTIL.Dialog.loadPassage("save");
+    }
+}
