@@ -31,7 +31,7 @@ app.get("/api/passages", async (req, res) => {
         const passages = {};
         passageFiles.forEach((filename, index) => {
             const title = path.basename(filename, ".html");
-            passages[title] = { title, content: fileContents[index], script: null };
+            passages[title] = { title, content: fileContents[index] };
         });
         res.json(passages);
     } catch (err) {

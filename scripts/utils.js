@@ -6,14 +6,15 @@ export function getPassage(passageName) {
         name: passageName,
         tags: [],
         script: null,
-        content: `Passage "${passageName}" not found.`
+        content: `Passage "${passageName}" not found.`,
+        template: () => `Passage "${passageName}" not found.`
     };
 }
 
 export function playPassage(passageName) {
     const passage = getPassage(passageName);
     const mainElement = document.getElementById("main");
-    mainElement.innerHTML = passage.content;
+    mainElement.innerHTML = passage.template(V);
     CORE.State.passage = passageName;
     if (passage.script) {
         try { passage.script(); }

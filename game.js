@@ -33,22 +33,30 @@ globalThis.UTIL = {
 Object.defineProperty(globalThis, "V", { get() { return CORE.State.variables; } });
 
 export async function master() {
-    //Load Metadata
-    CORE.metadata = await fetch("/api/meta").then(res => res.json());
+    console.time("Loading");
+    //Fetch Data
+    const [metadata, passages, passageScripts, storyInterface, storyInterfaceScript] = await Promise.all([
+        fetch("/api/meta").then(res => res.json()),
+        fetch("/api/passages").then(res => res.json()),
+        fetch("/api/passageScripts").then(res => res.json()),
+        fetch("/api/interface").then(res => res.text()),
+        import("./data/interface.js")
+    ]);
+    // Metadata
+    CORE.metadata = metadata;
     document.title = CORE.metadata.title;
-    //Load Passages
-    const passages = await fetch("/api/passages").then(res => res.json());
+    //Passage Templates
+    Object.values(passages).forEach(passage => { passage.template = new Function("V", `return \`${passage.content}\`;`); });
     CORE.passages = new Map(Object.entries(passages));
-    //Load Scripts
-    const passageScripts = await fetch("/api/passageScripts").then(res => res.json());
+    //Scripts
     const passageScriptsImported = await Promise.all(passageScripts.map(script => import(script.url)));
     passageScripts.forEach((script, index) => {
         if (CORE.passages.has(script.name)) CORE.passages.get(script.name).script = passageScriptsImported[index].default;
     });
-    //Load Interface
-    const storyInterface = await fetch("/api/interface").then(res => res.text());
+    //Interface
     document.body.innerHTML = storyInterface;
-    (await import("./data/interface.js")).default();
+    storyInterfaceScript.default();
+    console.timeEnd("Loading");
     //Display Passage
     if (!sessionLoad()) playPassage(CORE.metadata.start);
 }
