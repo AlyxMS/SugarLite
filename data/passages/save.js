@@ -3,12 +3,14 @@ export default function () {
     //New Save
     const input = document.getElementById("save-new-savename");
     const newSaveButton = document.getElementById("save-new-button");
-    UTIL.on(newSaveButton, async function () {
+    const save = async function () {
         let savename = input.value;
         if (!savename) savename = "New Save";
         await UTIL.save(null, savename);
         UTIL.Dialog.close();
-    });
+    };
+    UTIL.on(input, async ev => { if (ev.key === "Enter") await save(); }, "keydown");
+    UTIL.on(newSaveButton, save);
 
     //Existing saves
     CORE.saves.forEach(metadata => {

@@ -33,8 +33,9 @@ globalThis.UTIL = {
 Object.defineProperty(globalThis, "V", { get() { return CORE.State.variables; } });
 
 export async function master() {
-    console.time("Loading");
     //Fetch Data
+    console.time("Total");
+    console.time("Fetching Data");
     const [metadata, passages, passageScripts, storyInterface, storyInterfaceScript] = await Promise.all([
         fetch("/api/meta").then(res => res.json()),
         fetch("/api/passages").then(res => res.json()),
@@ -42,6 +43,8 @@ export async function master() {
         fetch("/api/interface").then(res => res.text()),
         import("./data/interface.js")
     ]);
+    console.timeEnd("Fetching Data");
+    console.time("Loading Data");
     // Metadata
     CORE.metadata = metadata;
     document.title = CORE.metadata.title;
@@ -56,9 +59,14 @@ export async function master() {
     //Interface
     document.body.innerHTML = storyInterface;
     storyInterfaceScript.default();
-    console.timeEnd("Loading");
+    console.timeEnd("Loading Data");
+    //Init
+    console.time("init.js");
+    await import("./data/init.js");
+    console.timeEnd("init.js");
     //Display Passage
     if (!sessionLoad()) playPassage(CORE.metadata.start);
+    console.timeEnd("Total");
 }
 
 master().catch(err => console.error("Failed to initialize game:", err));
