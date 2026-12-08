@@ -3,10 +3,9 @@ import fs from "node:fs";
 import path from "node:path";
 import express from "express";
 import { exec } from "node:child_process";
-import { fileURLToPath } from "node:url";
 
 const app = express();
-const BASE_DIR = path.dirname(fileURLToPath(import.meta.url));
+const BASE_DIR = import.meta.dirname;
 const DATA_DIR = path.join(BASE_DIR, "data");
 const saveDirectory = path.join(BASE_DIR, "saves");
 const passageDirectory = path.join(DATA_DIR, "passages");

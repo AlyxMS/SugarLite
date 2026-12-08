@@ -13,13 +13,13 @@ body {
 
 /* Story Interface */
 #interface {
-	inset: 0;
-	min-height: 100svh;
-	display: grid;
-	grid-template-columns: auto 1fr;
+    inset: 0;
+    min-height: 100svh;
+    display: grid;
+    grid-template-columns: auto 1fr;
 }
 
-#interface,
+:root,
 #dialog {
     background-color: #202020;
     font-family: Arial, Helvetica, sans-serif;
@@ -27,8 +27,8 @@ body {
 }
 
 #sidebar {
-    min-width: 20rem;
-    max-width: 20%;
+    max-width: 20svw;
+    width: 20rem;
     padding: 3rem;
     border-right: 1px solid #606060;
 
@@ -63,7 +63,7 @@ body {
 }
 
 /* Dialog */
-dialog {
+#dialog {
     border: 1px solid #606060;
     min-width: 48rem;
     max-width: 90vw;
@@ -89,9 +89,9 @@ dialog {
 
 /* Passage */
 #main {
-	padding: 3rem 3rem 0 3rem;
-	overflow-y: auto;
-	max-height: 100svh;
+    padding: 3rem 3rem 0 3rem;
+    overflow-y: auto;
+    max-height: 100svh;
 }
 
 /* Saves */
@@ -113,8 +113,13 @@ dialog {
         }
     }
 
+    .save-name,
     .save-filename {
         line-height: 1.5;
+    }
+
+    .save-filename {
+        color: #606060;
     }
 
     .buttons {
@@ -130,6 +135,72 @@ dialog {
 
         &:hover {
             background-color: #303030;
+        }
+    }
+}
+
+/* Notifications */
+#notifications-wrapper {
+    position: fixed;
+    pointer-events: none;
+    user-select: none;
+    inset: 0;
+
+    #notification {
+        position: relative;
+        pointer-events: auto;
+        width: min(20rem, 75svw);
+        background-color: #303030;
+        border-left: 0.25rem solid #A0A0A0;
+        margin: 1rem 0 auto auto;
+        padding: 1rem;
+        opacity: 1;
+        transition: margin 0.5s ease-out, opacity 0.5s ease-out;
+
+        &.hidden {
+            pointer-events: none;
+            opacity: 0;
+            margin-top: 5rem;
+            transition: none;
+        }
+
+        &.dismissed {
+            transition-duration: 0.5s;
+            pointer-events: none;
+            opacity: 0;
+            margin-top: -3rem;
+        }
+
+        &.warning {
+            border-left-color: #F0D400;
+        }
+
+        &.error {
+            border-left-color: #D40000;
+        }
+
+        &.success {
+            border-left-color: #2EE500;
+        }
+
+        #notification-bar-wrapper {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 0.25rem;
+            background-color: #303030;
+
+            #notification-bar {
+                transform-origin: right;
+                background-color: #909090;
+                height: 100%;
+                transition: background-color 0.25s ease-in-out;
+            }
+        }
+
+        &:hover #notification-bar-wrapper #notification-bar {
+            background-color: #D0D0D0;
         }
     }
 }

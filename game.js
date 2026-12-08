@@ -2,6 +2,7 @@ import { save, saveData, load, loadData, sessionLoad, getSaves, deleteSave } fro
 import { classes } from "./scripts/json.js";
 import { getPassage, playPassage, select, on, print, html } from "./scripts/utils.js";
 import { Dialog } from "./scripts/dialog.js";
+import { Note } from "./scripts/notifications.js";
 
 globalThis.CORE = {
     classes,
@@ -28,7 +29,8 @@ globalThis.UTIL = {
     on,
     print,
     html,
-    Dialog
+    Dialog,
+    Note
 }
 Object.defineProperty(globalThis, "V", { get() { return CORE.State.variables; } });
 
@@ -61,9 +63,10 @@ export async function master() {
     storyInterfaceScript.default();
     console.timeEnd("Loading Data");
     //Init
-    console.time("init.js");
+    console.time("Initialize");
     await import("./data/init.js");
-    console.timeEnd("init.js");
+    Note.init();
+    console.timeEnd("Initialize");
     //Display Passage
     if (!sessionLoad()) playPassage(CORE.metadata.start);
     console.timeEnd("Total");

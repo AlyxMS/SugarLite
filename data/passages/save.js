@@ -6,7 +6,8 @@ export default function () {
     const save = async function () {
         let savename = input.value;
         if (!savename) savename = "New Save";
-        await UTIL.save(null, savename);
+        if (await UTIL.save(null, savename)) UTIL.Note.push("Game saved.", "success", 3000);
+        else UTIL.Note.push("Failed to save.", "error")
         UTIL.Dialog.close();
     };
     UTIL.on(input, async ev => { if (ev.key === "Enter") await save(); }, "keydown");
@@ -15,7 +16,10 @@ export default function () {
     //Existing saves
     CORE.saves.forEach(metadata => {
         let listing = UTIL.html(`
-        <span class="save-filename">${metadata.savename} - ${metadata.filename}.json</span>
+        <span>
+            <span class="save-name">${metadata.savename}</span>
+            <span class="save-filename">- ${metadata.filename}.json</span>
+        </span>
         <div class="buttons">
             <button class="save-button-load">Load</button>
             <button class="save-button-overwrite">Overwrite</button>
