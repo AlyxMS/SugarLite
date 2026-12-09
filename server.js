@@ -63,6 +63,7 @@ app.get("/api/interface", async (req, res) => {
 
 app.get("/api/saves/:info", async (req, res) => {
     try {
+        await fs.promises.mkdir(saveDirectory, { recursive: true });
         const saveFilenames = await fs.promises.readdir(saveDirectory);
         const saveFiles = await Promise.all(saveFilenames.map(filename => fs.promises.readFile(path.join(saveDirectory, filename), "utf8")));
         if (req.params.info === "metadata") {
