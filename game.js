@@ -14,7 +14,8 @@ globalThis.CORE = {
             version: "1.0"
         }
     },
-    saves: []
+    saves: [],
+    static: {}
 };
 globalThis.UTIL = {
     save,
@@ -32,7 +33,10 @@ globalThis.UTIL = {
     Dialog,
     Note
 }
-Object.defineProperty(globalThis, "V", { get() { return CORE.State.variables; } });
+Object.defineProperties(globalThis, {
+    V: { get() { return CORE.State.variables; } },
+    S: { get() { return CORE.static; } }
+});
 
 export async function master() {
     //Fetch Data
