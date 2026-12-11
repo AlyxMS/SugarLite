@@ -11,17 +11,24 @@ export function getPassage(passageName) {
     };
 }
 
-export function playPassage(passageName) {
-    const passage = getPassage(passageName);
-    const mainElement = document.getElementById("main");
-    mainElement.innerHTML = passage.template(V);
-    CORE.State.passage = passageName;
+export function renderPassage(passage, target) {
+    const fragment = html(passage.template(V));
+    const ev = new CustomEvent(":passage-render", { detail: { passage, fragment, target } });
+    document.dispatchEvent(ev);
+    target.replaceChildren(ev.detail.fragment);
     if (passage.script) {
-        try { passage.script(); }
-        catch (err) {
-            console.error(`Error executing script for passage ${passageName}:`, err);
+        try {
+            passage.script();
+        } catch (err) {
+            console.error(`Error executing script for passage ${passage.name}:`, err);
         }
     }
+}
+
+export function playPassage(passageName) {
+    const passage = getPassage(passageName);
+    CORE.State.passage = passageName;
+    renderPassage(passage, document.getElementById("main"));
     sessionSave();
 }
 

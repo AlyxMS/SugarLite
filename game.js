@@ -3,6 +3,7 @@ import { classes } from "./scripts/json.js";
 import { getPassage, playPassage, select, on, print, html } from "./scripts/utils.js";
 import { Dialog } from "./scripts/dialog.js";
 import { Note } from "./scripts/notifications.js";
+import { Layered } from "./scripts/paperdoll.js";
 
 globalThis.CORE = {
     classes,
@@ -31,7 +32,8 @@ globalThis.UTIL = {
     print,
     html,
     Dialog,
-    Note
+    Note,
+    Layered
 }
 Object.defineProperties(globalThis, {
     V: { get() { return CORE.State.variables; } },

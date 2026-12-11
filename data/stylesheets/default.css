@@ -204,3 +204,15 @@ body {
         }
     }
 }
+
+/* Paperdoll */
+.layered-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.layered-layer {
+    position: absolute;
+    width: 100%;
+    transform-origin: center;
+}

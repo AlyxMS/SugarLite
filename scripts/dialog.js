@@ -1,15 +1,9 @@
-import { print, getPassage } from "./utils.js";
+import { print, getPassage, renderPassage } from "./utils.js";
 
 export const Dialog = {
     loadPassage(passageName) {
         const passage = getPassage(passageName);
-        this.load(passage.content);
-        if (passage.script) {
-            try { passage.script(); }
-            catch (err) {
-                console.error(`Error executing script for passage ${passageName}:`, err);
-            }
-        }
+        renderPassage(passage, this.element);
         return this;
     },
     load(content) {
