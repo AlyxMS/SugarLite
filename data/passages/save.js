@@ -26,19 +26,28 @@ export default function () {
             <button class="save-button-delete">Delete</button>
         </div>
         `);
-        UTIL.on(listing.querySelector(".save-button-load"), async function () {
-            await UTIL.load(metadata.filename);
-            UTIL.Dialog.close();
-        });
-        UTIL.on(listing.querySelector(".save-button-overwrite"), async function () {
-            await UTIL.save(metadata.filename);
-            UTIL.Dialog.close();
-        });
-        UTIL.on(listing.querySelector(".save-button-delete"), async function () {
-            await UTIL.deleteSave(metadata.filename);
-            await refreshSaveDialog();
-        });
+        listing.querySelectorAll("button").forEach(button => button.dataset.filename = metadata.filename);
         saveInterface.append(listing);
+    });
+
+    UTIL.on(saveInterface, async function (ev) {
+        const button = ev.target.closest("button");
+        if (!button || !saveInterface.contains(button)) return;
+        const filename = button.dataset.filename;
+        if (button.classList.contains("save-button-load")) {
+            await UTIL.load(filename);
+            UTIL.Dialog.close();
+        }
+        else if (button.classList.contains("save-button-overwrite")) {
+            await UTIL.save(filename);
+            if (await UTIL.save(filename)) UTIL.Note.push("Save overwritten.", "success", 3000);
+            else UTIL.Note.push("Failed to overwrite save.", "error")
+            UTIL.Dialog.close();
+        }
+        else if (button.classList.contains("save-button-delete")) {
+            await UTIL.deleteSave(filename);
+            await refreshSaveDialog();
+        }
     });
 
     async function refreshSaveDialog() {
