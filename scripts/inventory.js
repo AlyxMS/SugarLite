@@ -1,27 +1,45 @@
 import { classes } from "./json.js";
 
-const itemDef = new Map();
+const itemDefs = new Map();
 
 export class Inv {
     constructor(data) { this.inventory = data ?? []; }
-    add(itemOrUID, amount = 1) {
+    add(uid, amount = 1) {
+        const existing = this.get(uid);
+        if (existing) existing.amount += amount;
+        else this.inventory.push(new Item(uid, amount));
+        return this;
     }
-    remove(itemOrUID, amount = Infinity) {
+    remove(uid, amount = Infinity) {
+        const existing = this.get(uid);
+        if (existing) {
+            existing.amount -= amount;
+            if (existing.amount <= 0) this.inventory.splice(this.inventory.indexOf(existing), 1);
+        }
+        return this;
     }
     get(uid) {
         return this.inventory.find(e => e.uid === uid);
     }
     static defItem(def) {
-        itemDef.set(def.uid, new Item(def));
+        const item = new Item(def);
+        itemDefs.set(def.uid, def);
+        return item;
     }
-    static customItem(def, customUID) {
-        return new Item({
-            uid: customUID ?? def.uid + (++CORE.State.serial).toString(),
-            custom: true,
-            stackable: def.stackable,
-            itemDef: def
+    static defItemCustom(def, customUID) {
+        const uid = customUID ?? `${def.uid}#${++CORE.State.serial}`;
+        CORE.State.itemDefs.set(uid, def);
+        return new Item({ uid });
+    }
+    static getItem(uid) {
+        return itemDefs.get(uid) ?? CORE.State.itemDefs.get(uid);
+    }
+    static gc(checkExist) {
+        CORE.State.itemDefs.keys().forEach(uid => {
+            if (!checkExist(uid)) CORE.State.itemDefs.delete(uid);
         });
     }
+    get defs() { return itemDefs; }
 }
 
 classes.Inv = {
@@ -35,14 +53,10 @@ class Item {
     constructor(data) {
         this.uid = "newItem";
         this.amount = 1;
-        this.stackable = true;
         Object.assign(this, data);
     }
-    get def() {
-        if (!this.custom) return itemDef.get(this.uid);
-        else return this.itemDef;
-    }
-    get name() { return this.def.name; }
+    get def() { return Inv.getItem(this.uid); }
+    get name() { return this.def.name ?? this.uid; }
 }
 
 classes.Item = {

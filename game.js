@@ -4,6 +4,7 @@ import { getPassage, playPassage, select, on, print, html } from "./scripts/util
 import { Dialog } from "./scripts/dialog.js";
 import { Note } from "./scripts/notifications.js";
 import { Layered } from "./scripts/paperdoll.js";
+import { Inv } from "./scripts/inventory.js";
 
 globalThis.CORE = {
     classes,
@@ -14,7 +15,8 @@ globalThis.CORE = {
             savename: "",
             version: "1.0"
         },
-        serial: 0
+        serial: 0,
+        itemDefs: new Map()
     },
     saves: [],
     static: {}
@@ -29,7 +31,8 @@ globalThis.U = {
     Save,
     Dialog,
     Note,
-    Layered
+    Layered,
+    Inv
 }
 Object.defineProperties(globalThis, {
     V: { get() { return CORE.State.variables; } },
