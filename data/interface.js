@@ -1,14 +1,14 @@
 export default function () {
-    UTIL.print("#title", CORE.metadata.title);
-    UTIL.on("#save", async function () {
-        CORE.saves = await UTIL.getSaves();
-        UTIL.Dialog.loadPassage("save").open();
+    U.print("#title", CORE.metadata.title);
+    U.on("#save", async function () {
+        CORE.saves = await U.getSaves();
+        U.Dialog.loadPassage("save").open();
     });
-    UTIL.on("#restart", () => {
+    U.on("#restart", () => {
         sessionStorage.clear();
         location.reload();
     });
-    UTIL.on("#dialog", ev => {
+    U.on("#dialog", ev => {
         if (ev.target === ev.currentTarget) {
             ev.currentTarget.close();
         }

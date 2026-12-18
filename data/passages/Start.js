@@ -1,3 +1,3 @@
 export default function () {
-    UTIL.on("#content", () => UTIL.playPassage("Next"));
+    U.on("#content", () => U.playPassage("Next"));
 }

@@ -13,12 +13,14 @@ globalThis.CORE = {
         metadata: {
             savename: "",
             version: "1.0"
-        }
+        },
+        serial: 0,
+        items: new Map()
     },
     saves: [],
     static: {}
 };
-globalThis.UTIL = {
+globalThis.U = {
     save,
     saveData,
     load,
