@@ -1,4 +1,4 @@
-import { save, saveData, load, loadData, sessionLoad, getSaves, deleteSave } from "./scripts/fetch.js";
+import { Save, sessionLoad } from "./scripts/fetch.js";
 import { classes } from "./scripts/json.js";
 import { getPassage, playPassage, select, on, print, html } from "./scripts/utils.js";
 import { Dialog } from "./scripts/dialog.js";
@@ -20,18 +20,13 @@ globalThis.CORE = {
     static: {}
 };
 globalThis.U = {
-    save,
-    saveData,
-    load,
-    loadData,
-    getSaves,
-    deleteSave,
     getPassage,
     playPassage,
     select,
     on,
     print,
     html,
+    Save,
     Dialog,
     Note,
     Layered
@@ -63,7 +58,7 @@ export async function master() {
     //Scripts
     const passageScriptsImported = await Promise.all(passageScripts.map(script => import(script.url)));
     passageScripts.forEach((script, index) => {
-        if (CORE.passages.has(script.name)) CORE.passages.get(script.name).script = passageScriptsImported[index].default;
+        if (CORE.passages.has(script.title)) CORE.passages.get(script.title).script = passageScriptsImported[index].default;
     });
     //Interface
     document.body.innerHTML = storyInterface;

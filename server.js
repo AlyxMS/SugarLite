@@ -42,7 +42,7 @@ app.get("/api/passages", async (req, res) => {
 app.get("/api/passageScripts", async (req, res) => {
     try {
         const scriptFiles = await fs.promises.readdir(passageDirectory, { recursive: true });
-        const scripts = scriptFiles.filter(filename => filename.endsWith(".js")).map(scriptFile => ({ name: path.basename(scriptFile, ".js"), url: `/data/passages/${scriptFile}` }));
+        const scripts = scriptFiles.filter(filename => filename.endsWith(".js")).map(scriptFile => ({ title: path.basename(scriptFile, ".js"), url: `/data/passages/${scriptFile}` }));
         res.json(scripts);
     } catch (err) {
         console.error(err);
@@ -64,7 +64,7 @@ app.get("/api/interface", async (req, res) => {
 app.get("/api/saves/:info", async (req, res) => {
     try {
         await fs.promises.mkdir(saveDirectory, { recursive: true });
-        const saveFilenames = await fs.promises.readdir(saveDirectory);
+        const saveFilenames = (await fs.promises.readdir(saveDirectory)).filter(filename => filename.endsWith(".json"));
         const saveFiles = await Promise.all(saveFilenames.map(filename => fs.promises.readFile(path.join(saveDirectory, filename), "utf8")));
         if (req.params.info === "metadata") {
             const metadatas = saveFiles.map((saveFile, index) => ({ filename: path.basename(saveFilenames[index], ".json"), ...JSON.parse(saveFile).metadata }));

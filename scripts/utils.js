@@ -3,7 +3,7 @@ import { sessionSave } from "./fetch.js";
 export function getPassage(passageName) {
     if (CORE.passages.has(passageName)) return CORE.passages.get(passageName);
     return {
-        name: passageName,
+        title: passageName,
         tags: [],
         script: null,
         content: `Passage "${passageName}" not found.`,
@@ -20,7 +20,7 @@ export function renderPassage(passage, target) {
         try {
             passage.script();
         } catch (err) {
-            console.error(`Error executing script for passage ${passage.name}:`, err);
+            console.error(`Error executing script for passage ${passage.title}:`, err);
         }
     }
 }

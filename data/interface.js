@@ -1,7 +1,7 @@
 export default function () {
     U.print("#title", CORE.metadata.title);
     U.on("#save", async function () {
-        CORE.saves = await U.getSaves();
+        CORE.saves = await U.Save.getSaves();
         U.Dialog.loadPassage("save").open();
     });
     U.on("#restart", () => {

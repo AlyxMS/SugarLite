@@ -64,3 +64,12 @@ export function sessionLoad() {
         return true;
     }
 }
+
+export const Save = {
+    saveData,
+    loadData,
+    save,
+    load,
+    deleteSave,
+    getSaves
+};
