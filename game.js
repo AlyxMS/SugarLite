@@ -14,8 +14,7 @@ globalThis.CORE = {
             savename: "",
             version: "1.0"
         },
-        serial: 0,
-        items: new Map()
+        serial: 0
     },
     saves: [],
     static: {}
