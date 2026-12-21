@@ -15,6 +15,7 @@ export class Inv {
         return this;
     }
     remove(uid, amount = Infinity) {
+        if (amount <= 0) return this;
         const existing = this.get(uid);
         if (existing) {
             existing.amount -= amount;
@@ -30,15 +31,14 @@ export class Inv {
     }
     xfer(target, uid, amount = 1) {
         if (!(target instanceof Inv)) throw new Error("Xfer target is not an inventory", { cause: target });
-        amount = Math.min(this.count(uid), amount);
+        amount = Math.max(Math.min(this.count(uid), amount), 0);
         this.remove(uid, amount);
         target.add(uid, amount);
         return new Item({ uid, amount });
     }
     static defItem(def) {
-        const item = new Item(def);
         itemDefs.set(def.uid, def);
-        return item;
+        return new Item({ uid: def.uid });
     }
     static defItemCustom(def, customUID) {
         const uid = customUID ?? `${def.uid}#${++CORE.State.serial}`;
@@ -49,9 +49,9 @@ export class Inv {
         return itemDefs.get(uid) ?? CORE.State.itemDefs.get(uid);
     }
     static gc(checkExist) {
-        CORE.State.itemDefs.keys().forEach(uid => {
+        for (const uid of CORE.State.itemDefs.keys()) {
             if (!checkExist(uid)) CORE.State.itemDefs.delete(uid);
-        });
+        }
     }
     static get defs() { return itemDefs; }
 }

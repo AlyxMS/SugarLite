@@ -16,7 +16,8 @@ globalThis.CORE = {
             version: "1.0"
         },
         serial: 0,
-        itemDefs: new Map()
+        itemDefs: new Map(),
+        quests: new Map()
     },
     saves: [],
     static: {}

@@ -1,7 +1,7 @@
 import { classes } from "./json.js";
 
 export class Layered {
-    constructor(data) { this.data = data; }
+    constructor(data) { this.data = data ?? {}; }
     static create(id, ratio, options = {}) {
         const data = {
             id,
