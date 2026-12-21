@@ -4,10 +4,14 @@ const itemDefs = new Map();
 
 export class Inv {
     constructor(data) { this.inventory = data ?? []; }
+    static create(...items) {
+        return new Inv(items.map(item => new Item(item)));
+    }
     add(uid, amount = 1) {
+        if (amount <= 0) return this;
         const existing = this.get(uid);
         if (existing) existing.amount += amount;
-        else this.inventory.push(new Item(uid, amount));
+        else this.inventory.push(new Item({ uid, amount }));
         return this;
     }
     remove(uid, amount = Infinity) {
@@ -21,6 +25,16 @@ export class Inv {
     get(uid) {
         return this.inventory.find(e => e.uid === uid);
     }
+    count(uid) {
+        return this.get(uid)?.amount ?? 0;
+    }
+    xfer(target, uid, amount = 1) {
+        if (!(target instanceof Inv)) throw new Error("Xfer target is not an inventory", { cause: target });
+        amount = Math.min(this.count(uid), amount);
+        this.remove(uid, amount);
+        target.add(uid, amount);
+        return new Item({ uid, amount });
+    }
     static defItem(def) {
         const item = new Item(def);
         itemDefs.set(def.uid, def);
@@ -28,7 +42,7 @@ export class Inv {
     }
     static defItemCustom(def, customUID) {
         const uid = customUID ?? `${def.uid}#${++CORE.State.serial}`;
-        CORE.State.itemDefs.set(uid, def);
+        CORE.State.itemDefs.set(uid, { ...def, uid });
         return new Item({ uid });
     }
     static getItem(uid) {
@@ -39,7 +53,7 @@ export class Inv {
             if (!checkExist(uid)) CORE.State.itemDefs.delete(uid);
         });
     }
-    get defs() { return itemDefs; }
+    static get defs() { return itemDefs; }
 }
 
 classes.Inv = {
@@ -56,7 +70,7 @@ class Item {
         Object.assign(this, data);
     }
     get def() { return Inv.getItem(this.uid); }
-    get name() { return this.def.name ?? this.uid; }
+    get name() { return this.def?.name ?? this.uid; }
 }
 
 classes.Item = {
@@ -64,4 +78,4 @@ classes.Item = {
     test: value => value instanceof Item,
     serialize: value => value,
     revive: data => new Item(data)
-}
+};
