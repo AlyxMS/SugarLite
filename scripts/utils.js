@@ -1,33 +1,64 @@
 import { sessionSave } from "./fetch.js";
 
-export function getPassage(passageName) {
-    if (CORE.passages.has(passageName)) return CORE.passages.get(passageName);
+export function getPassage(passageTitle) {
+    if (CORE.passages.has(passageTitle)) return CORE.passages.get(passageTitle);
     return {
-        title: passageName,
+        title: passageTitle,
         tags: [],
         script: null,
-        content: `Passage "${passageName}" not found.`,
-        template: () => `Passage "${passageName}" not found.`
+        content: `Passage "${passageTitle}" not found.`,
+        template: () => `Passage "${passageTitle}" not found.`
     };
 }
 
+const renderContext = {
+    includeStack: [],
+    scriptQueue: [],
+    push(passage) {
+        this.includeStack.push(passage.title);
+        this.scriptQueue.push(passage);
+        return this;
+    },
+    reset() {
+        this.includeStack.length = 0;
+        this.scriptQueue.length = 0;
+        return this;
+    }
+};
+
 export function renderPassage(passage, target) {
+    renderContext.push(passage);
     const fragment = html(passage.template(V));
     const ev = new CustomEvent(":passage-render", { detail: { passage, fragment, target } });
     document.dispatchEvent(ev);
     target.replaceChildren(ev.detail.fragment);
-    if (passage.script) {
-        try {
-            passage.script();
-        } catch (err) {
-            console.error(`Error executing script for passage ${passage.title}:`, err);
+    renderContext.scriptQueue.forEach(passage => {
+        if (passage.script) {
+            try {
+                passage.script();
+            } catch (err) {
+                console.error(`Error executing script for passage ${passage.title}:`, err);
+            }
         }
-    }
+    });
+    renderContext.reset();
 }
 
-export function playPassage(passageName) {
-    const passage = getPassage(passageName);
-    CORE.State.passage = passageName;
+export function include(passageTitle) {
+    if (renderContext.includeStack.includes(passageTitle)) {
+        console.error(`Circular inclusion of ${passageTitle}`, renderContext);
+        return `! Circular inclusion of ${passageTitle} !`;
+    }
+    const passage = getPassage(passageTitle);
+    renderContext.push(passage);
+    const result = passage.template(V);
+    renderContext.includeStack.pop();
+    return result;
+}
+
+export function playPassage(passageTitle) {
+    const passage = getPassage(passageTitle);
+    CORE.State.passage = passageTitle;
     renderPassage(passage, document.getElementById("main"));
     sessionSave();
 }

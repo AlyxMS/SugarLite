@@ -1,6 +1,6 @@
 import { Save, sessionLoad } from "./scripts/fetch.js";
 import { classes } from "./scripts/json.js";
-import { getPassage, playPassage, select, on, print, html } from "./scripts/utils.js";
+import { getPassage, playPassage, select, on, print, html, include } from "./scripts/utils.js";
 import { Dialog } from "./scripts/dialog.js";
 import { Note } from "./scripts/notifications.js";
 import { Layered } from "./scripts/paperdoll.js";
@@ -30,6 +30,7 @@ globalThis.U = {
     on,
     print,
     html,
+    include,
     Save,
     Dialog,
     Note,

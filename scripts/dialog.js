@@ -1,8 +1,8 @@
 import { print, getPassage, renderPassage } from "./utils.js";
 
 export const Dialog = {
-    loadPassage(passageName) {
-        const passage = getPassage(passageName);
+    loadPassage(passageTitle) {
+        const passage = getPassage(passageTitle);
         renderPassage(passage, this.element);
         return this;
     },
