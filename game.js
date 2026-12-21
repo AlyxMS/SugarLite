@@ -5,6 +5,7 @@ import { Dialog } from "./scripts/dialog.js";
 import { Note } from "./scripts/notifications.js";
 import { Layered } from "./scripts/paperdoll.js";
 import { Inv } from "./scripts/inventory.js";
+import { Quest } from "./scripts/quest.js";
 
 globalThis.CORE = {
     classes,
@@ -33,7 +34,8 @@ globalThis.U = {
     Dialog,
     Note,
     Layered,
-    Inv
+    Inv,
+    Quest
 }
 Object.defineProperties(globalThis, {
     V: { get() { return CORE.State.variables; } },
