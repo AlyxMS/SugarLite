@@ -1,1 +1,2 @@
-V.number = 0;
+//Example Code - Defining a variable
+//V.number = 1;

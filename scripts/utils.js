@@ -4,7 +4,6 @@ export function getPassage(passageTitle) {
     if (CORE.passages.has(passageTitle)) return CORE.passages.get(passageTitle);
     return {
         title: passageTitle,
-        tags: [],
         script: null,
         content: `Passage "${passageTitle}" not found.`,
         template: () => `Passage "${passageTitle}" not found.`
