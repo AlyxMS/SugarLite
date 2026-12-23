@@ -44,6 +44,7 @@ export const Note = {
     },
     init() {
         this.element.addEventListener("transitionend", ev => {
+            if (ev.target !== this.element) return;
             if (!this.element.classList.contains("dismissed")) return;
             this.element.classList.add("hidden");
             this.element.classList.remove("dismissed");

@@ -47,10 +47,10 @@ Project folder
 6. (Optional) Create .js files with the same file name as the passage html file. The .js file should be a single `export default function` which will be executed after the passage is displayed, like the included Start.js.
 7. To link to another passage, use the `U.playPassage(passageName)` function.
 8. SugarLite requires the Node.js module, express. Run `npm install` from the project directory to install.
-9. Run `npm start` to launch the server. The game should automatically open in your browser, if not, visit `localhost:9200`. If port 9200 is in use, replace 9200 with another number in `server.js`. During development, you may reload the webpage without restarting the server to see changes. Do note that SugarLite automatically saves and loads from sessionStorage. To force a "hard restart", use the Restart button in the default interface or run `sessionStorage.clear()` in your browser's console.
+9. Run `npm start` to launch the server. The game should automatically open in your browser, if not, visit `localhost:9200`. If port 9200 is in use, change the port number in `server.js` and restart the server. During development, you may reload the webpage without restarting the server to see changes. Do note that SugarLite automatically saves and loads from sessionStorage. To force a "hard restart", use the Restart button in the default interface or run `sessionStorage.clear()` in your browser's console.
 
 # Documentation
-- [CORE structure](#core-structure)
+- [CORE Structure](#core-structure)
 - [Utility API](#utility-api)
   - [Save](#save)
   - [Dialog](#dialog)
@@ -119,7 +119,7 @@ Used by the inventory system to store item definitions for items that are create
 Used by the quest system to track states of individual quests.
 
 ### (Internal) CORE.saves - *`Array`*
-Used by the default save interface `/data/save.html` & `/data/save.js` to store metadatas of currently existing saves.
+Used by the default save interface `/data/save.html` & `/data/save.js` to store metadata of currently existing saves.
 
 ### CORE.static - *`Object`*
 Empty object used to store the game's static data.
@@ -158,9 +158,11 @@ Returns a passage object, which has the following properties:
 - `content`: *`String`* The content of the html file as string.
 - `template`: *`Function`* A function that returns the content of the passage, after parsing it as a template literal.
 
+If the passage does not exist, a placeholder object with the searched title is returned. It has null script and the content & template warns the passage is not found.
+
 ### `U.playPassage(passageTitle)`
 
-**Returns** *none*
+**Returns** *void*
 
 **Parameters**
 - `passageTitle`: *`String`* The name of the passage, based on its filename. For example, the passageTitle of `Start.html` is `Start`.
@@ -169,7 +171,7 @@ Returns a passage object, which has the following properties:
 
 The main method for navigating from one passage to another.
 
-Renders the specified passage onto the `id="main` element. Runs its associated script is available. Saves State into sessionStorage.
+Renders the specified passage onto the `id="main` element. Runs its associated script, if available. Saves State into sessionStorage.
 
 **Example**
 ```js
@@ -186,11 +188,11 @@ Renders the specified passage onto the `id="main` element. Runs its associated s
 **Description**
 This function standardizes the input into a return value that can be spread and appended.
 
-If `selection` is a string, it is converted into a *`NodeList`* through `document.querySelectorAll` and returned. If `selection` is a *`Node`*, it is wrapped into a newly created array and returned. *`Array`*, *`NodeList`* and *`HTMLCollection`* are returned as-is. Otherwise, *none* is returned.
+If `selection` is a string, it is converted into a *`NodeList`* through `document.querySelectorAll` and returned. If `selection` is a *`Node`*, it is wrapped into a newly created array and returned. *`Array`*, *`NodeList`* and *`HTMLCollection`* are returned as-is. Invalid selections return no result.
 
 ### `U.on(selection, callback, event, options)`
 
-**Returns** *none*
+**Returns** *void*
 
 **Parameters**
 - `selection`: *`String`* | *`Node`* | *`Array<Node>`* | *`NodeList`* | *`HTMLCollection`* See [`select(selection)`](#uselectselection)
@@ -205,14 +207,14 @@ Attaches a callback function to one or several elements, depending on the select
 ```js
 U.on(".disappear", 
     ev => ev.target.style.display = "none",
-    "hover",
+    "mouseover",
     true
 );
 ```
 
 ### `U.print(selection, content)`
 
-**Returns** *none*
+**Returns** *void*
 
 **Parameters**
 - `selection`: *`String`* | *`Node`* | *`Array<Node>`* | *`NodeList`* | *`HTMLCollection`* See [`select(selection)`](#uselectselection)
@@ -229,7 +231,7 @@ Appends the content to the selections(s). If there are more than one element in 
 - `string`: *`String`* A single string in the format of html.
 
 **Description**
-Parses the string as an document fragment and returns it.
+Parses the string as a document fragment and returns it.
 
 **Example**
 ```js
@@ -245,7 +247,7 @@ U.print("#main", U.html("<img src='./files/1.png'>"));
 
 **Description**
 
-**Should only be used in passages as template literals** to include the content of another passage. The script of the associated passage would also be ran when included. More than one passage can be included and a passage can be included more than once. However circular inclusions will result in errors.
+**Should only be used in passages as template literals** to include the content of another passage. The script of the associated passage would also be ran when included. More than one passage can be included through several `U.include` calls. A passage can be also included more than once, in which case, the associated script will run more than once. Circular inclusions will result in errors.
 
 **Example**
 ```html
@@ -257,7 +259,7 @@ U.print("#main", U.html("<img src='./files/1.png'>"));
 
 ### `U.Save.save(slot, savename)`
 
-**Returns** *`Boolean`*
+**Returns** *`Promise<Boolean>`*
 
 **Parameters**
 - `slot`: *`String`* Filename to be saved in the `/saves/` directory as a .json file.
@@ -271,7 +273,7 @@ If `slot` is undefined or *falsy*, a number starting from 1 will be used instead
 
 ### `U.Save.saveData(gameData, slot, savename)`
 
-**Returns** *`Boolean`*
+**Returns** *`Promise<Boolean>`*
 
 **Parameters**
 - `gameData`: *`Object`* Game State object.
@@ -284,7 +286,7 @@ If `slot` is undefined or *falsy*, a number starting from 1 will be used instead
 
 ### `U.Save.load(slot)`
 
-**Returns** *none*
+**Returns** *`Promise<void>`*
 
 **Parameters**
 - `slot`: *`String`* Filename of a .json file in the `/saves/` directory. `.json` extension not included.
@@ -295,18 +297,18 @@ If `slot` is undefined or *falsy*, a number starting from 1 will be used instead
 
 ### `U.Save.loadData(gameData)`
 
-**Returns** *none*
+**Returns** *`void`*
 
 **Parameters**
 - `gameData`: *`Object`* Game State object.
 
 **Description**
 
-**Is Async.** Loads a State object and play its current passage. Usually not needed. Use [U.Save.load](#usaveloadslot) instead.
+Loads a State object and play its current passage. Usually not needed. Use [U.Save.load](#usaveloadslot) instead.
 
 ### `U.Save.deleteSave(slot)`
 
-**Returns** *Boolean*
+**Returns** *`Promise<Boolean>`*
 
 **Parameters**
 - `slot`: *`String`* Filename of a .json file in the `/saves/` directory. `.json` extension not included.
@@ -317,7 +319,7 @@ If `slot` is undefined or *falsy*, a number starting from 1 will be used instead
 
 ### `U.Save.getSaves(metadata)`
 
-**Returns** *`Array`*
+**Returns** *`Promise<Array>`*
 
 **Parameters**
 - (Optional)`metadata`: *`Boolean`* Defaults to `true`. 
@@ -376,7 +378,7 @@ U.Dialog.loadPassage("save").open();
 
 **Description**
 
-Replaces the content of dialog element with provided content. Returns Dialog for chaining. **Note: Strings will be rendered as text. To convert a string into HTML elements, use [`U.html()`](#uhtmlstring).**
+Replaces the content of dialog element with provided content. Returns Dialog for chaining.
 
 ### `U.Dialog.append(content)`
 
@@ -387,7 +389,7 @@ Replaces the content of dialog element with provided content. Returns Dialog for
 
 **Description**
 
-Appends the content of dialog element with provided content. Returns Dialog for chaining. **Note: Strings will be rendered as text. To convert a string into HTML elements, use [`U.html()`](#uhtmlstring).**
+Appends the content of dialog element with provided content. Returns Dialog for chaining.
 
 **Example**
 ```js
@@ -429,7 +431,7 @@ Removes all contents of the dialog element.
 Returns `#dialog`, which is the modal element.
 
 ## Note
-A notifications queue for displaying messages to the user.
+A notifications queue for displaying messages to the user. The notification can be set to dismiss automatically after some time. The user can dismiss a notification at any time by clicking on the notificattion.
 
 ### `U.Note.push(content, type, duration)`
 
@@ -438,7 +440,7 @@ A notifications queue for displaying messages to the user.
 **Parameters**
 - `content`: *`Node`* | *`Array`* | *`NodeList`* | *`HTMLCollection`* Elements to be displayed in the notification.
 - (Optional) `type`: *`String`* | `null` Class of the notification. Can be `"warning"`, `"error"`, `"success"` or `null`. If `null`, no class will be added to the notification.
-- (Optional) `duration`: *`Number`* Time in milliseconds until the notification is automatically dismissed, or `null`. If `null`, the notification will be displayed until manually dismissed.
+- (Optional) `duration`: *`Number`* Time in milliseconds until the notification is automatically dismissed. If falsy or undefined, the notification will be displayed until manually dismissed.
 
 **Description**
 
@@ -450,8 +452,7 @@ Places the message into the end of the queue and displays it if none are being d
 
 **Description**
 
-Attempt to dismiss the current notification. Only works when the current notification is being displayed(after the transition effect to appear, and before the transition effect to disappear). Returns `Note` for chaining.
-
+Attempts to dismiss the current notification. Returns `Note` for chaining.
 
 ### `U.Note.clear()`
 
@@ -532,7 +533,7 @@ U.print("#main", playerAvatar.element);
 **Parameters**
 - `id`: *`String`* Unique ID used for removing the layer when needed.
 - `src`: *`String`* URL to the image file.
-- `z`: *`Number`* | *`String`* z-index of the layer. A higher z-index places above the layers with lower z-index.
+- (Optional) `z`: *`Number`* | *`String`* z-index of the layer. A higher z-index places above the layers with lower z-index. Defaults to 0.
 - (Optional) `options`: *`Object`*: An object with any of the following properties:
   - (Optional) `classes`: *`Array<String>`* List of classes to be added to the layer `<img>` element.
   - (Optional) `position`: *`Object`* | `false` x and y offset of the layer from the top left of its parent.
@@ -573,7 +574,7 @@ Removes the layer object from the `<Layered>` object's `.data.layers` array. Ret
 
 **Description**
 
-A `<div>` element containing the all layers of the `<Layered>` object. **Note: This element is created when the getter is called. This element does not update automatically when the `<Layered>` object is modified.**
+A `<div>` element containing all layers of the `<Layered>` object. **Note: This element is created when the getter is called. This element does not update automatically when the `<Layered>` object is modified.**
 
 ## Inv
 A basic inventory system that supports both predefining items and creating new items during gameplay.
