@@ -70,7 +70,7 @@ app.get("/api/saves/:info", async (req, res) => {
             const metadatas = saveFiles.map((saveFile, index) => ({ filename: path.basename(saveFilenames[index], ".json"), ...JSON.parse(saveFile).metadata }));
             res.json(metadatas);
         }
-        else res.json(saveFiles);
+        else res.json(saveFiles.map(saveFile => JSON.parse(saveFile)));
     } catch (err) {
         console.error(err);
         res.status(500).json({ error: "Failed to get saves" });

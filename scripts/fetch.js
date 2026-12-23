@@ -45,7 +45,7 @@ export async function deleteSave(slot) {
 }
 
 export async function getSaves(metadata = true) {
-    const request = metadata ? "/api/saves/metadata" : "/api/saves";
+    const request = metadata ? "/api/saves/metadata" : "/api/saves/all";
     const response = await fetch(request);
     if (!response.ok) throw new Error("Failed to get saves");
     const data = JSON.parse(await response.text(), reviver);

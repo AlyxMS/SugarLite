@@ -19,24 +19,23 @@ A lightweight, passage-based framework for HTML based games. Inspired by Twine &
 # Project Structure
 ```
 Project folder
-├─ data/ ----------------Game specific content
-│  ├─ passages/ ---------Passages and passage scripts
-│  │  ├─ Start.html -----Example passage
-│  │  ├─ Start.js -------Example passage script
-│  │  ├─ save.html ------Default save interface
-│  │  └─ save.js --------Default save script
-│  ├─ passages/
-│  ├─ stylesheets/ ------Stylesheets
-│  ├─ interface.html ----Game interface
-│  ├─ interface.js ------Interface scripts
-│  ├─ init.js -----------Script that runs on startup
-│  ├─ meta.json ---------Game configuration
-│  └─ style.css ---------Main Stylesheet
-├─ scripts/  ------------SugarLite internal modules
-├─ game.js --------------SugarLite main game runtime
-├─ server.js ------------Node.js local server
-├─ index.html -----------Main HTML
-└─ package.json ---------Node.js configuration
+├─ data/ ------------- Game specific content
+│  ├─ passages/ ------ Passages and passage scripts
+│  │  ├─ Start.html -- Example passage
+│  │  ├─ Start.js ---- Example passage script
+│  │  ├─ save.html --- Default save interface
+│  │  └─ save.js ----- Default save script
+│  ├─ stylesheets/ --- Stylesheets
+│  ├─ interface.html - Game interface
+│  ├─ interface.js --- Interface scripts
+│  ├─ init.js -------- Script that runs on startup
+│  ├─ meta.json ------ Game configuration
+│  └─ style.css ------ Main Stylesheet
+├─ scripts/  --------- SugarLite internal modules
+├─ game.js ----------- SugarLite main game runtime
+├─ server.js --------- Node.js local server
+├─ index.html -------- Main HTML
+└─ package.json ------ Node.js configuration
 ```
 
 # Quick Start Guide
@@ -54,15 +53,16 @@ Project folder
 - [CORE structure](#core-structure)
 - [Utility API](#utility-api)
   - [Save](#save)
-  - [Dialog]
-  - [Notification]
-  - [Layered(Paperdoll)]
-  - [Inventory]
-  - [Quest]
+  - [Dialog](#dialog)
+  - [Notification](#note)
+  - [Layered(Paperdoll)](#layered)
+  - [Inventory](#inv)
+  - [Quest](#quest)
 - [Guides]
   - [Template literals]
   - [Game startup and passage rendering order]
   - [Using stylesheets]
+  - [Using custom interface]
 
 ## CORE Structure
 The `CORE` object consists of the following properties
@@ -267,7 +267,7 @@ U.print("#main", U.html("<img src='./files/1.png'>"));
 
 **Is Async.** Saves a specific game State into a .json file. Existing save under the same slot will be overwritten. Returns `true` if successful.
 
-If `slot` is undefined or falsy, a number starting from 1 will be used instead. The number will increment until there is no filename collision.
+If `slot` is undefined or *falsy*, a number starting from 1 will be used instead. The number will increment until there is no filename collision.
 
 ### `U.Save.saveData(gameData, slot, savename)`
 
@@ -323,4 +323,283 @@ If `slot` is undefined or falsy, a number starting from 1 will be used instead. 
 - (Optional)`metadata`: *`Boolean`* Defaults to `true`. 
 
 **Description**
-**Is Async.**  Returns the parsed content of all .json files in the `/saves/` directory in an Array. If `metadata` is `true`, only the saves' metadata will be returned instead.
+
+**Is Async.**  Returns the parsed content of all .json files in the `/saves/` directory in an Array. If `metadata` is `true`, the filenames and the saves' metadata will be returned instead.
+
+**Example**
+```js
+// U.Save.getSaves(false) return
+[{
+    passage: "Start",
+    variables: {},
+    metadata: {
+        savename: "New Save",
+        version: "1.0"
+    },
+    serial: 0,
+    itemDefs: Map,
+    quests: Map
+}]
+// U.Save.getSaves(true) return
+[{
+    filename: "1",
+    savename: "New Save",
+    version: "1.0"
+}]
+```
+
+## Dialog
+A built in modal useful to display content on top of the current passage. Such as save/load menu, status screen, inventory.
+
+### `U.Dialog.loadPassage(passageTitle)`
+
+**Returns** `U.Dialog`
+
+**Parameters**
+- `passageTitle`: *`String`* The name of the passage, based on its filename. For example, the passageTitle of `Start.html` is `Start`.
+
+**Description**
+
+Replaces the content of dialog element with the specified passage. Executes any corresponding script. Returns Dialog for chaining.
+
+**Example**
+```js
+U.Dialog.loadPassage("save").open();
+```
+
+### `U.Dialog.load(content)`
+
+**Returns** `U.Dialog`
+
+**Parameters**
+- `content`: *`Node`* | *`Array`* | *`NodeList`* | *`HTMLCollection`* Elements to be displayed in the dialog.
+
+**Description**
+
+Replaces the content of dialog element with provided content. Returns Dialog for chaining. **Note: Strings will be rendered as text. To convert a string into HTML elements, use [`U.html()`](#uhtmlstring).**
+
+### `U.Dialog.append(content)`
+
+**Returns** `U.Dialog`
+
+**Parameters**
+- `content`: *`Node`* | *`Array`* | *`NodeList`* | *`HTMLCollection`* Elements to be displayed in the dialog.
+
+**Description**
+
+Appends the content of dialog element with provided content. Returns Dialog for chaining. **Note: Strings will be rendered as text. To convert a string into HTML elements, use [`U.html()`](#uhtmlstring).**
+
+**Example**
+```js
+U.Dialog.loadPassage("useful-information")
+    .append(U.html("<p>Actually, ignore that.</p>"))
+    .open();
+```
+
+### `U.Dialog.open()`
+
+**Returns** `U.Dialog`
+
+**Description**
+
+Displays the dialog. Returns Dialog for chaining.
+
+### `U.Dialog.close()`
+
+**Returns** `U.Dialog`
+
+**Description**
+
+Hides the dialog. The dialog can also be closed by clicking outside of it. Returns Dialog for chaining.
+
+### `U.Dialog.clear()`
+
+**Returns** `U.Dialog`
+
+**Description**
+
+Removes all contents of the dialog element.
+
+### `U.Dialog.element` `<Getter>`
+
+**Returns** *`Node`*
+
+**Description**
+
+Returns `#dialog`, which is the modal element.
+
+## Note
+A notifications queue for displaying messages to the user.
+
+### `U.Note.push(content, type, duration)`
+
+**Returns** `U.Note`
+
+**Parameters**
+- `content`: *`Node`* | *`Array`* | *`NodeList`* | *`HTMLCollection`* Elements to be displayed in the notification.
+- (Optional) `type`: *`String`* | `null` Class of the notification. Can be `"warning"`, `"error"`, `"success"` or `null`. If `null`, no class will be added to the notification.
+- (Optional) `duration`: *`Number`* Time in milliseconds until the notification is automatically dismissed, or `null`. If `null`, the notification will be displayed until manually dismissed.
+
+**Description**
+
+Places the message into the end of the queue and displays it if none are being displayed. Returns `Note` for chaining.
+
+### `U.Note.dismiss(c)`
+
+**Returns** `U.Note`
+
+**Description**
+
+Attempt to dismiss the current notification. Only works when the current notification is being displayed(after the transition effect to appear, and before the transition effect to disappear). Returns `Note` for chaining.
+
+
+### `U.Note.clear()`
+
+**Returns** `U.Note`
+
+**Description**
+
+Removes all messages in the queue and attempts to dismiss the current message. Returns `Note` for chaining.
+
+## Layered
+A generic paperdoll system for layering images on top of each other. Useful for compositing multiple transparent images into a single image.
+
+### `U.Layered.create(id, ratio, options)`
+
+**Returns** *`Layered`* object
+
+**Parameters**
+- `id`: *`String`* ID of the Layered element when displayed.
+- `ratio`: *`Number`* Aspect ratio of the element.
+- (Optional) `options`: *`Object`*: An object with any of the following properties:
+  - (Optional) `classes`: *`Array<String>`* List of classes to be added to the Layered element.
+  - (Optional) `layers`: *`Array<Object>`* List of layer objects to be added to the Layered element. See Description for details. Unless already pre-defined, recommend chaining `.addLayer` methods instead. 
+
+**Description**
+
+Creates a new Layered object and returns it.
+
+A Layered object has the following properties:
+- `data` Contains the definitions of the object.
+  - `id`: *`String`*: ID of the Layered element when displayed.
+  - `ratio`: *`Number`*: Aspect ratio of the element.
+  - `classes`: *`Array<String>`* List of classes the Layered element should have.
+  - `layers`: *`Array<Object>`* List of layers the Layered element should have.
+
+A layer object has the following properties:
+- `id`: *`String`* Unique ID used for removing the layer when needed.
+- `src`: *`String`* URL to the image file.
+- `z`: *`Number`* | *`String`* z-index of the layer. A higher z-index places above the layers with lower z-index.
+- `classes`: *`Array<String>`* List of classes the layer `<img>` element should have.
+- (Optional) `position`: *`Object`* | `false` x and y offset of the layer from the top left of its parent.
+  - (Optional) `x`: *`Number`* Horizontal offset, in %.
+  - (Optional) `y`: *`Number`* Vertical offset, in %.
+- (Optional) `transform`: *`Object`* | `false`
+  - (Optional) `x` : *`Number`* Horizontal translate, in %.
+  - (Optional) `y`: *`Number`* Vertical translate, in %.
+  - (Optional) `scale`: *`Number` Scale, from 0 to 1.
+  - (Optional) `rotate`: *`Number` Rotation, clockwise, in degrees.
+
+**Example**
+```js
+const playerAvatar = U.Layered.create(
+    "player-avatar",
+    3 / 4,
+    {
+        classes: ["avatar", "glowing"],
+        layers: [
+            {
+                id: "base",
+                src: "./images/avatar/base.png",
+                z: 0,
+                classes: []
+            },
+            {
+                id: "face",
+                src: "./images/avatar/face.png",
+                z: 1,
+                classes: []
+            },
+            ]
+    }
+);
+U.print("#main", playerAvatar.element);
+```
+### `<Layered>.addLayer(id, src, z, options)`
+
+**Returns** `<Layered>` object
+
+**Parameters**
+- `id`: *`String`* Unique ID used for removing the layer when needed.
+- `src`: *`String`* URL to the image file.
+- `z`: *`Number`* | *`String`* z-index of the layer. A higher z-index places above the layers with lower z-index.
+- (Optional) `options`: *`Object`*: An object with any of the following properties:
+  - (Optional) `classes`: *`Array<String>`* List of classes to be added to the layer `<img>` element.
+  - (Optional) `position`: *`Object`* | `false` x and y offset of the layer from the top left of its parent.
+    - (Optional) `x`: *`Number`* Horizontal offset, in %.
+    - (Optional) `y`: *`Number`* Vertical offset, in %.
+  - (Optional) `transform`: *`Object`* | `false`
+    - (Optional) `x` : *`Number`* Horizontal translate, in %.
+    - (Optional) `y`: *`Number`* Vertical translate, in %.
+    - (Optional) `scale`: *`Number` Scale, from 0 to 1.
+    - (Optional) `rotate`: *`Number` Rotation, clockwise, in degrees.
+
+**Description**
+
+Creates a layer object and adds it to the `<Layered>` object's `.data.layers` array. Returns the `<Layered>` object for chaining. **Note: This does not automatically update the element**
+
+**Example**
+```js
+const playerAvatar = U.Layered.create("player-avatar", 3 / 4)
+    .addLayer("base", "./images/avatar/base.png", 0)
+    .addLayer("face", "./images/avatar/face.png", 1);
+U.print("#main", playerAvatar.element);
+```
+
+### `<Layered>.removeLayer(id)`
+
+**Returns** `<Layered>` object
+
+**Parameters**
+- `id`: *`String`* Unique ID of the layer to be removed.
+
+**Description**
+
+Removes the layer object from the `<Layered>` object's `.data.layers` array. Returns the `<Layered>` object for chaining. **Note: This does not automatically update the element**
+
+### `<Layered>.element` `<Getter>`
+
+**Returns** *`Node`*
+
+**Description**
+
+A `<div>` element containing the all layers of the `<Layered>` object. **Note: This element is created when the getter is called. This element does not update automatically when the `<Layered>` object is modified.**
+
+## Inv
+A basic inventory system that supports both predefining items and creating new items during gameplay.
+
+### `U.Inv.create(...items)`
+
+**Returns** `<Inv>` object
+
+**Parameters**
+- (Optional) `items`: *`Object []`* Items that are in the inventory when created.
+
+**Description**
+
+Creates a new `<Inv>` object and returns it.
+
+**Example**
+```js
+// New inventory with 1 rod and 2 eggs already inside
+// Assuming both rod and egg are defined
+const inventory = U.Inv.create({ uid: "rod" }, { uid: "egg", amount: 2 });
+```
+
+### `U.Inv.defItem(def)`
+
+**Returns** `<Item>` object
+
+
+
+## Quest
