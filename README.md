@@ -756,11 +756,11 @@ Returns the amount of item with matching uid within the inventory. `0` if it doe
 
 **Description**
 
-Transfers the type and amount of item from one inventory to another. Cannot transfer more items than what currently exists in the source inventory. Returns an `<Item>` object with the uid and the amount of items transfered. Even if none are transferred, an `<Item>` object with amount 0 is returned.
+Transfers the type and amount of item from one inventory to another. Cannot transfer more items than what currently exists in the source inventory. Returns an `<Item>` object with the uid and the amount of items transferred. Even if none are transferred, an `<Item>` object with amount 0 is returned.
 
 ### `<Item>.def` `<Getter>`
 
-**Returns** `<Item>` object 
+**Returns** *`Object`*
 
 **Description**
 
@@ -788,7 +788,7 @@ A basic quest system that supports tracking quest state, handling progression, a
 - (Optional) `options`: *`Object`* An object with any amount of the following properties:
   - (Optional) `stage`: *`Number`* A number representing the quest's current progress. Defaults to `0`, which represents a quest that's yet to be started.
   - (Optional) `hidden`: *`Boolean`* A hidden quest will be omitted when `U.Quest.getQuests` is called. Defaults to `false`.
-  - (Optional) `complete`: *`Boolean`* A completed will not be considered active even if its stage is greater than 0. A completed quest will not be handled through `U.Quest.handleAll` even with the `force` option.
+  - (Optional) `complete`: *`Boolean`* A completed quest will not be considered active even if its stage is greater than 0. A completed quest will not be handled through `U.Quest.handleAll` even with the `force` option.
   - (Optional) `autoHandle`: *`Boolean`* Controls if `U.Quest.handleAll` and the `:handleQuests` event will trigger the quest's handler.
   - (Optional) Any other serializable properties.
 
@@ -929,7 +929,7 @@ This is also how [`U.include`](#uincludepassagetitle) is used to include other p
 1. `index.html` imports `game.js`.
 2. `game.js` fetches metadata(`./data/meta.json`), passages(`./data/passages/*.html`), script filenames(`./data/passages/*.js`), game interface(`./data/interface.html`) and its associated script(`./data/interface.js`).
 3. The webpage's title is set to the one defined in the metadata.
-4. Passage contents are compliled into functions that returns them as template literals.
+4. Passage contents are compiled into functions that returns them as template literals.
 5. Passage scripts are imported and associated with the passages.
 6. The interface replaces `index.html`'s `<body>` element. The interface's script runs.
 7. `./data/init.js` is imported.
