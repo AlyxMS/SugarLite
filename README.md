@@ -584,7 +584,7 @@ A basic inventory system that supports both predefining items and creating new i
 **Returns** `<Inv>` object
 
 **Parameters**
-- (Optional) `items`: *`Object []`* Items that are in the inventory when created.
+- (Optional) `items`: *`Object[]`* Items that are in the inventory when created.
 
 **Description**
 
@@ -601,6 +601,175 @@ const inventory = U.Inv.create({ uid: "rod" }, { uid: "egg", amount: 2 });
 
 **Returns** `<Item>` object
 
+**Parameters**
+- `def`: *`Object`* An object representing the item being defined, it should have the following properties:
+  - `uid`: *`String`* The unique identifier for this type of item. Items with the same `uid` are identical.
+  - (Optional) `name`: *`String`* Its value can be fetched through the `<Item>` object's `name` getter.
+  - (Optional) Any other properties
 
+**Description**
+
+Defines a new items and registers it as static data. This can later be retrieved through `U.Inv.getItem(uid)` or `<Item>.def`. Due the registered items being static, `U.Inv.defItem` should only be used during initialization. Returns a new `<Item>` object of the defined item UID with the amount of 1.
+
+**Example**
+```js
+// Init
+U.Inv.defItem({
+    uid: "rod",
+    name: "Rod",
+    weight: 10,
+    value: 100,
+    compontents: [["steel", 10], ["plastic", 2]]
+});
+V.inventory.add("rod", 2);
+```
+
+### `U.Inv.defItemCustom(def, customUID)`
+
+**Returns** `<Item>` object
+
+**Parameters**
+- `def`: *`Object`* An object representing the item being defined, it should have the following properties:
+  - `uid`: *`String`* The unique identifier for this type of item. Items with the same `uid` are identical.
+  - (Optional) `name`: *`String`* Its value can be fetched through the `<Item>` object's `name` getter.
+  - (Optional) Any other properties
+- (Optional) `customUID`: *`String`* A new UID for the defined item, it should be unique and does not collide with an existing item. If omitted, a new UID is automatically generated based on the `def` object's UID property with "#" and an incrementing serial number appeneded.
+
+**Description**
+
+Makes the defined item into a custom item by giving it a new ID and registering it into the game's state, which makes it viable for defining items during gameplay. Returns a new `<Item>` object of with its new UID and the amount of 1.
+
+As all items with the same UID are recognized as the same item by the system. This method is useful for situations like non-stackable items, items with durability or items with variations.
+
+**Note: Items defined through `U.Inv.defItemCustom` are stored indefinitely in the State. If frequently used during gameplay, it is recommended to setup garbage collection periodically call [`U.Inv.gc`](#uinvgccheckexist).**
+
+**Example**
+```js
+const rod = U.Inv.getItem("rod");
+const rodCustomItem = U.Inv.defItemCustom({...rod});
+rodCustomItem.def.value = 50;
+console.log(rod.uid, rod.value); // "rod", 100
+console.log(rodCustomItem.def.uid, rodCustomItem.def.value); // "rod#1", 50
+```
+
+### `U.Inv.getItem(uid)`
+
+**Returns** *`Object`*
+
+**Parameters**
+- `uid`: *`String`* The unique identifier of the type of item.
+
+**Description**
+
+Returns the object defined through `U.Inv.defItem` or `U.Inv.defItemCustom`. This is identical to accessing an `<Item>` object with the same uid's `def` getter.
+
+**Example**
+```js
+console.log(U.Inv.getItem("rod")); // { uid: "rod", name: "Rod"... }
+V.inventory.add("rod");
+const rodItem = V.inventory.get("rod");
+console.log(U.Inv.getItem("rod") === rodItem.def); // True
+```
+
+### `U.Inv.gc(checkExist)`
+
+**Return** *void*
+
+**Parameters**
+- `checkExist`: *`Function`* A callback function that takes the item's UID as it's first parameter and returns a boolean value representing whether the type of item still exists in the game or not. Callback parameters:
+
+**Description**
+
+All items defined through [`U.Inv.defItemCustom`](#uinvdefitemcustomdef-customuid) are stored indefinitely within the State. This can cause save bloating in the long term. This method goes through all stored custom items, and if the callback function returns a falsy value, the item is removed from the State.
+
+**Example**
+```js
+const checker = function(uid){
+    const inventories = [V.inventory, V.storageChest];
+    const equipmentSlots = [V.player.equipment.weapon, V.player.equipment.armor];
+    return inventories.some(inv => inv.get(uid))
+        || equipmentSlots.some(slot => slot.uid === uid);
+}
+U.Inv.gc(checker);
+```
+
+### `<Inv>.add(uid, amount)`
+
+**Returns** `<Inv>` object
+
+**Parameters**
+- `uid`: *`String`* The unique identifier of the type of item.
+- (Optional) `amount`: *`Number`* The amount of item to be added. Defaults to 1.
+
+**Description**
+
+Adds the amount of the defined item into the inventory. Returns the `<Inv>` object for chaining.
+
+### `<Inv>.remove(uid, amount)`
+
+**Returns** `<Inv>` object
+
+**Parameters**
+- `uid`: *`String`* The unique identifier of the type of item.
+- (Optional) `amount`: *`Number`* The amount of item to be removed. Defaults to `Infinity`.
+
+**Description**
+
+Removes the amount of the defined item from the inventory. Returns the `<Inv>` object for chaining.
+
+### `<Inv>.get(uid)`
+
+**Returns** `<Item>` object | *void*
+
+**Parameters**
+- `uid`: *`String`* The unique identifier of the type of item.
+
+**Description**
+
+Fetches the `<Item>` object with matching `uid` from the Inventory. If it does not exist, *void* is returned.
+
+An `<Item>` object has the following properties:
+- `uid`: *`String`* The unique identifier of the type of item.
+- `amount`: *`Number`* The amount of the type of item it represents.
+
+### `<Inv>.count(uid)`
+
+**Returns** *`Number`*
+
+**Parameters**
+- `uid`: *`String`* The unique identifier of the type of item to be counted.
+
+**Description**
+
+Returns the amount of item with matching uid within the inventory. `0` if it does not exist in the inventory.
+
+### `<Inv>.xfer(target, uid, amount)`
+
+**Returns** `<Item>` object
+
+**Parameters**
+- `target`: *`<Inv> object`* The target inventory that receives the items.
+- `uid`: *`String`* The unique identifier of the type of item to be transferred.
+- (Optional) `amount`: The amount of the type of item to be transferred, defaults to 1.
+
+**Description**
+
+Transfers the type and amount of item from one inventory to another. Cannot transfer more items than what currently exists in the source inventory. Returns an `<Item>` object with the uid and the amount of items transfered. Even if none are transferred, an `<Item>` object with amount 0 is returned.
+
+### `<Item>.def` `<Getter>`
+
+**Returns** `<Item>` object 
+
+**Description**
+
+Returns the object defined through `U.Inv.defItem` or `U.Inv.defItemCustom` with matching `uid` of the `<Item>` object. This is identical to using `U.Inv.getItem` with the same uid.
+
+### `<Item>.name` `<Getter>`
+
+**Returns** *`<String>`*
+
+**Description**
+
+Returns the `name` property of the item definition object. Similar to `<Item.def.name>`. However, if the `name` property does not exist, the item's `uid` is returned instead.
 
 ## Quest
