@@ -1,5 +1,5 @@
 # SugarLite
-A lightweight, passage-based framework for HTML based games. Inspired by Twine & SugarCube.
+A lightweight, passage-based framework for HTML-based games. Inspired by Twine & SugarCube.
 
 # Index
 - [Features](#features)
@@ -8,7 +8,7 @@ A lightweight, passage-based framework for HTML based games. Inspired by Twine &
 - [Documentation](#documentation)
 
 # Features
-- Passage based content
+- Passage-based content
 - Replaceable interface
 - Save & Load system
 - Queued notifications
@@ -42,27 +42,27 @@ Project folder
 1. Install [Node.js](https://nodejs.org/en)
 2. [Download ZIP](https://github.com/AlyxMS/SugarLite/archive/refs/heads/main.zip) or clone this repo: `git clone https://github.com/AlyxMS/SugarLite.git`
 3. (Optional) Open the project folder in a code editor.
-4. Edit `/data/meta.json` and configure the game title `title`, game unique id `uid`(used for saving and loading), and the name of the starting passage`start`.
-5. Create html files in the `/data/passages` folder. The content of this file will be in the `id="main"` element of the interface when rendered. The filename will be its passage name. Sub-folders are supported, do note that duplicate filenames should be avoided.
-6. (Optional) Create .js files with the same file name as the passage html file. The .js file should be a single `export default function` which will be executed after the passage is displayed, like the included Start.js.
-7. To link to another passage, use the `U.playPassage(passageName)` function.
+4. Edit `/data/meta.json` and configure the game title `title`, game unique id `uid` (used for saving and loading), and the name of the starting passage `start`.
+5. Create html files in the `/data/passages` folder. The content of the passage file will be rendered in the `id="main"` element of the interface. The filename will be its passage name. Sub-folders are supported, do note that duplicate filenames should be avoided.
+6. (Optional) Create .js files with the same file name as the passage html file. The .js file should be a single `export default` function which will be executed after the passage is displayed, like the included Start.js.
+7. To link to another passage, use the `U.playPassage(passageTitle)` function.
 8. SugarLite requires the Node.js module, express. Run `npm install` from the project directory to install.
-9. Run `npm start` to launch the server. The game should automatically open in your browser, if not, visit `localhost:9200`. If port 9200 is in use, change the port number in `server.js` and restart the server. During development, you may reload the webpage without restarting the server to see changes. Do note that SugarLite automatically saves and loads from sessionStorage. To force a "hard restart", use the Restart button in the default interface or run `sessionStorage.clear()` in your browser's console.
+9. Run `npm start` to launch the server. The game should automatically open in your browser, if not, visit `localhost:9200`. If port 9200 is in use, change the port number in `server.js` and restart the server. During development, you can reload the webpage without restarting the server to see changes. Do note that SugarLite automatically saves and loads from sessionStorage. To force a "hard restart", use the Restart button in the default interface or run `sessionStorage.clear()` in your browser's console.
 
 # Documentation
 - [CORE Structure](#core-structure)
 - [Utility API](#utility-api)
   - [Save](#save)
   - [Dialog](#dialog)
-  - [Notification](#note)
+  - [Note(Notifications)](#note)
   - [Layered(Paperdoll)](#layered)
-  - [Inventory](#inv)
+  - [Inv(Inventory)](#inv)
   - [Quest](#quest)
-- [Guides]
-  - [Template literals]
-  - [Game startup and passage rendering order]
-  - [Using stylesheets]
-  - [Using custom interface]
+- [Guides](#guides)
+  - [Template literals](#template-literals)
+  - [Game startup sequence](#game-startup-sequence)
+  - [Using stylesheets](#using-stylesheets)
+  - [Using custom interface](#using-custom-interface)
 
 ## CORE Structure
 The `CORE` object consists of the following properties
@@ -80,7 +80,7 @@ Example: `CORE.classes.Map`
 }
 ```
 ### CORE.State - *`Object`*
-Contains data representing the current state of the game. When a save is created, everything within is serialized. When a save is loaded, the State is replaced by the save's State.
+Contains data representing the current state of the game. When a save is created, everything within is serialized. When a save is loaded, the current State is replaced by the State from the save.
 
 ### CORE.State.passage - *`String`*
 Name of the current played passage.
@@ -109,16 +109,16 @@ Example:
 ### CORE.metadata - *`Object`*
 Not to be confused with [`CORE.State.metadata`](#corestatemetadata---object). Contains the parsed results of `/data/meta.json`.
 
-### (Internal) CORE.State.serial - *`Number`*
+### CORE.State.serial (Internal) - *`Number`*
 Used by the inventory system to generate UIDs for items that are created during gameplay.
 
-### (Internal) CORE.State.itemDefs - *`Map`*
+### CORE.State.itemDefs (Internal) - *`Map`*
 Used by the inventory system to store item definitions for items that are created during gameplay.
 
-### (Internal) CORE.State.quests - *`Map`*
+### CORE.State.quests (Internal) - *`Map`*
 Used by the quest system to track states of individual quests.
 
-### (Internal) CORE.saves - *`Array`*
+### CORE.saves (Internal) - *`Array`*
 Used by the default save interface `/data/save.html` & `/data/save.js` to store metadata of currently existing saves.
 
 ### CORE.static - *`Object`*
@@ -186,7 +186,8 @@ Renders the specified passage onto the `id="main` element. Runs its associated s
 - `selection`: *`String`* | *`Node`* | *`Array<Node>`* | *`NodeList`* | *`HTMLCollection`*
 
 **Description**
-This function standardizes the input into a return value that can be spread and appended.
+
+This function normalizes the input into an array-like collection of elements that can be spread or appended.
 
 If `selection` is a string, it is converted into a *`NodeList`* through `document.querySelectorAll` and returned. If `selection` is a *`Node`*, it is wrapped into a newly created array and returned. *`Array`*, *`NodeList`* and *`HTMLCollection`* are returned as-is. Invalid selections return no result.
 
@@ -221,7 +222,7 @@ U.on(".disappear",
 - `content`: *`Node`* | *`Array`* | *`NodeList`* | *`HTMLCollection`* Elements to be appended to the selection(s)
 
 **Description**
-Appends the content to the selections(s). If there are more than one element in the selection, clones are appended instead. **Note: cloned nodes do not retain their event listeners.**
+Appends the content to the selected element(s). If multiple elements are selected, clones of the content are appended instead. **Note: cloned nodes do not retain their event listeners.**
 
 ### `U.html(string)`
 
@@ -243,11 +244,11 @@ U.print("#main", U.html("<img src='./files/1.png'>"));
 **Returns** *`String`*
 
 **Parameters**
-- PassageTitle: *`String`* The name of the passage, based on its filename. For example, the passageTitle of `Start.html` is `Start`.
+- passageTitle: *`String`* The name of the passage, based on its filename. For example, the passageTitle of `Start.html` is `Start`.
 
 **Description**
 
-**Should only be used in passages as template literals** to include the content of another passage. The script of the associated passage would also be ran when included. More than one passage can be included through several `U.include` calls. A passage can be also included more than once, in which case, the associated script will run more than once. Circular inclusions will result in errors.
+**Should only be used in passages as template literals** to include the content of another passage. The associated passage's script would also run when included. More than one passage can be included through several `U.include` calls. A passage can also be included more than once, in which case, the associated script will run more than once. Circular inclusions will result in errors.
 
 **Example**
 ```html
@@ -263,7 +264,7 @@ U.print("#main", U.html("<img src='./files/1.png'>"));
 
 **Parameters**
 - `slot`: *`String`* Filename to be saved in the `/saves/` directory as a .json file.
-- (Optional)`savename`: *`String`* Display name for the save to be included in the save file. Defaults to "Autosave".
+- (Optional) `savename`: *`String`* Display name for the save to be included in the save file. Defaults to "Autosave".
 
 **Description**
 
@@ -322,7 +323,7 @@ Loads a State object and play its current passage. Usually not needed. Use [U.Sa
 **Returns** *`Promise<Array>`*
 
 **Parameters**
-- (Optional)`metadata`: *`Boolean`* Defaults to `true`. 
+- (Optional) `metadata`: *`Boolean`* Defaults to `true`. 
 
 **Description**
 
@@ -351,7 +352,7 @@ Loads a State object and play its current passage. Usually not needed. Use [U.Sa
 ```
 
 ## Dialog
-A built in modal useful to display content on top of the current passage. Such as save/load menu, status screen, inventory.
+A built in modal useful to display content(such status screen, inventory...) on top of the current passage. The built in save/load menu uses Dialog.
 
 ### `U.Dialog.loadPassage(passageTitle)`
 
@@ -431,7 +432,7 @@ Removes all contents of the dialog element.
 Returns `#dialog`, which is the modal element.
 
 ## Note
-A notifications queue for displaying messages to the user. The notification can be set to dismiss automatically after some time. The user can dismiss a notification at any time by clicking on the notificattion.
+A notifications queue for displaying messages to the user. The notification can be set to dismiss automatically after some time. The user can dismiss a notification at any time by clicking on it.
 
 ### `U.Note.push(content, type, duration)`
 
@@ -463,7 +464,7 @@ Attempts to dismiss the current notification. Returns `Note` for chaining.
 Removes all messages in the queue and attempts to dismiss the current message. Returns `Note` for chaining.
 
 ## Layered
-A generic paperdoll system for layering images on top of each other. Useful for compositing multiple transparent images into a single image.
+A generic paperdoll system for layering images on top of one another. Useful for compositing multiple transparent images into a single image.
 
 ### `U.Layered.create(id, ratio, options)`
 
@@ -609,7 +610,7 @@ const inventory = U.Inv.create({ uid: "rod" }, { uid: "egg", amount: 2 });
 
 **Description**
 
-Defines a new items and registers it as static data. This can later be retrieved through `U.Inv.getItem(uid)` or `<Item>.def`. Due the registered items being static, `U.Inv.defItem` should only be used during initialization. Returns a new `<Item>` object of the defined item UID with the amount of 1.
+Defines a new item and registers it as static data. This can later be retrieved through `U.Inv.getItem(uid)` or `<Item>.def`. Since the registered items are static, `U.Inv.defItem` should only be used during initialization. Returns a new `<Item>` object of the defined item UID with the amount of 1.
 
 **Example**
 ```js
@@ -619,7 +620,7 @@ U.Inv.defItem({
     name: "Rod",
     weight: 10,
     value: 100,
-    compontents: [["steel", 10], ["plastic", 2]]
+    components: [["steel", 10], ["plastic", 2]]
 });
 V.inventory.add("rod", 2);
 ```
@@ -633,7 +634,7 @@ V.inventory.add("rod", 2);
   - `uid`: *`String`* The unique identifier for this type of item. Items with the same `uid` are identical.
   - (Optional) `name`: *`String`* Its value can be fetched through the `<Item>` object's `name` getter.
   - (Optional) Any other properties
-- (Optional) `customUID`: *`String`* A new UID for the defined item, it should be unique and does not collide with an existing item. If omitted, a new UID is automatically generated based on the `def` object's UID property with "#" and an incrementing serial number appeneded.
+- (Optional) `customUID`: *`String`* A new UID for the defined item, it should be unique and does not collide with an existing item. If omitted, a new UID is automatically generated based on the `def` object's UID property with "#" and an incrementing serial number appended.
 
 **Description**
 
@@ -641,7 +642,7 @@ Makes the defined item into a custom item by giving it a new ID and registering 
 
 As all items with the same UID are recognized as the same item by the system. This method is useful for situations like non-stackable items, items with durability or items with variations.
 
-**Note: Items defined through `U.Inv.defItemCustom` are stored indefinitely in the State. If frequently used during gameplay, it is recommended to setup garbage collection periodically call [`U.Inv.gc`](#uinvgccheckexist).**
+**Note: Items defined through `U.Inv.defItemCustom` are stored indefinitely in the State. If frequently used during gameplay, it is recommended to setup garbage collection and periodically call [`U.Inv.gc`](#uinvgccheckexist).**
 
 **Example**
 ```js
@@ -673,10 +674,11 @@ console.log(U.Inv.getItem("rod") === rodItem.def); // True
 
 ### `U.Inv.gc(checkExist)`
 
-**Return** *void*
+**Returns** *void*
 
 **Parameters**
-- `checkExist`: *`Function`* A callback function that takes the item's UID as it's first parameter and returns a boolean value representing whether the type of item still exists in the game or not. Callback parameters:
+- `checkExist`: *`Function`* A callback function that takes the item's UID as its first parameter and returns a boolean value indicating whether the item still exists in the game. Callback parameters:
+  - `uid`: *`String`* The unique identifier of a type of item.
 
 **Description**
 
@@ -773,3 +775,185 @@ Returns the object defined through `U.Inv.defItem` or `U.Inv.defItemCustom` with
 Returns the `name` property of the item definition object. Similar to `<Item.def.name>`. However, if the `name` property does not exist, the item's `uid` is returned instead.
 
 ## Quest
+A basic quest system that supports tracking quest state, handling progression, and showing description.
+
+### `U.Quest.create(uid, handler, descriptor, options)`
+
+**Returns** `<Quest>` object
+
+**Parameters**
+- `uid`: *`String`* The unique identifier for the quest.
+- `handler`: *`Function`* A function that takes the `<Quest>` object as its first parameter and modifies its state when appropriate.
+- `descriptor`: *`Function`* A function that takes the `<Quest>` object as its first parameter and returns its description.
+- (Optional) `options`: *`Object`* An object with any amount of the following properties:
+  - (Optional) `stage`: *`Number`* A number representing the quest's current progress. Defaults to `0`, which represents a quest that's yet to be started.
+  - (Optional) `hidden`: *`Boolean`* A hidden quest will be omitted when `U.Quest.getQuests` is called. Defaults to `false`.
+  - (Optional) `complete`: *`Boolean`* A completed will not be considered active even if its stage is greater than 0. A completed quest will not be handled through `U.Quest.handleAll` even with the `force` option.
+  - (Optional) `autoHandle`: *`Boolean`* Controls if `U.Quest.handleAll` and the `:handleQuests` event will trigger the quest's handler.
+  - (Optional) Any other serializable properties.
+
+**Description**
+
+Creates a new `<Quest>` object and registers all its properties(with exception of the handler and descriptor) to the State. Returns the created `<Quest>`.
+
+A `<Quest>` object has the following properties:
+- `uid`
+- `stage`
+- `hidden`
+- `complete`
+- `autoHandle`
+- (Others added by `options`)
+
+**Example**
+```js
+U.Quest.create(
+    "getWood",
+    function(quest) {
+        if(V.inventory.count("wood") >= 10) {
+            quest.stage = 10;
+            quest.complete = true;
+            V.player.exp += 100;
+        }
+    },
+    function(quest) {
+        switch(quest.stage) {
+            case 1:
+                const woodCount = V.inventory.count("wood");
+                return `Gather ${woodCount} / 10 wood.`;
+            case 10:
+                return "You have gathered 10 wood. 100 EXP awarded."
+        }
+    }
+);
+```
+
+### `U.Quest.get(uid)`
+
+**Returns** `<Quest>` object
+
+**Parameters**
+- `uid`: *`String`* The unique identifier of the quest.
+
+**Description**
+
+Returns the `<Quest>` object with matching UID from the State. If none matches, returns *void*.
+
+### `U.Quest.handleAll(force)`
+
+**Returns** *void*
+
+**Parameters**
+- (Optional) `force`: *`Boolean`* If `true`, handles quests that didn't have `autoHandle` set to `true`. Defaults to *void*.
+
+**Description**
+
+Runs the handler of all quests that aren't complete and have its `autoHandle` property set to `true`. If `force` is `true`, only complete quests are ignored.
+
+The `:handleQuests` event runs this method, without the `force` option.
+
+### `U.Quest.getQuestsAll()`
+
+**Returns** *`Array<Quest>`*
+
+**Description**
+
+Returns an array of all `<Quest>` objects representing all defined quests.
+
+### `U.Quest.getQuests()`
+
+**Returns** *`Array<Quest>`*
+
+**Description**
+
+Returns an array of all `<Quest>` objects that satisfies all of the following conditions. Intended to show all quests that are currently in progress.
+- `stage` > 0
+- Not complete
+- Not hidden
+
+### `U.Quest.getQuestsActive()`
+
+**Returns** *`Array<Quest>`*
+
+**Description**
+
+Returns an array of all `<Quest>` objects that satisfies all of the following conditions. Intended to show all quests that are activated.
+- `stage` > 0
+- Not complete
+
+### `U.Quest.handlers` `<Getter>`
+
+**Returns** *`<Map>`*
+
+**Description**
+
+Returns the map object that stores all quest handlers and descriptors.
+
+### `<Quest>.handle()`
+
+**Returns** `<Quest>` object
+
+**Description**
+
+Calls the quest's handler. Returns the `<Quest>` object for chaining.
+
+### `<Quest>.description` `<Getter>`
+
+**Returns** *`String`*
+
+**Description**
+
+Calls the quest's descriptor and returns its result.
+
+### `<Quest>.active` `<Getter>`
+
+**Returns** *`Boolean`*
+
+**Description**
+
+Returns `true` if the quest's stage is > 0 and is not complete.
+
+# Guides
+
+## Template literals
+The content of passage .html files are first interpolated as a template literal, before converted into HTML elements and rendered. This means you can use the JavaScript template literal syntax to easily include the value of a variable in your passage without having to the passage's associated .js script.
+
+**Example**
+```html
+<!-- Start.html -->
+<p>You have ${V.inventory.count("apple")} apples.</p>
+```
+
+This is also how [`U.include`](#uincludepassagetitle) is used to include other passages.
+
+## Game startup sequence
+1. `index.html` imports `game.js`.
+2. `game.js` fetches metadata(`./data/meta.json`), passages(`./data/passages/*.html`), script filenames(`./data/passages/*.js`), game interface(`./data/interface.html`) and its associated script(`./data/interface.js`).
+3. The webpage's title is set to the one defined in the metadata.
+4. Passage contents are compliled into functions that returns them as template literals.
+5. Passage scripts are imported and associated with the passages.
+6. The interface replaces `index.html`'s `<body>` element. The interface's script runs.
+7. `./data/init.js` is imported.
+8. Initialization of the `Note` module.
+9. Attempts to load from `sessionStorage`, if fails, the starting passage defined in metadata is played.
+
+## Using stylesheets
+
+To use a stylesheet, create .css files inside `./data/stylesheets/`. Then edit `./data/style.css` and import your stylesheet(s).
+
+**Example**
+```css
+/* style.css */
+@import url("./stylesheets/my-stylesheet.css");
+```
+
+## Using custom interface
+To use a custom interface, edit and replace the contents of `./data/interface.html` as well as its associated script `./data/interface.js`.
+
+You may use the default interface and interface script as reference.
+
+The interface should have the following elements.
+- `#main`: This is where the content of passages will be rendered.
+- (Optional) `<dialog id="dialog"></dialog>`: Required for the `Dialog` module to function.
+- (Optional) `<div id="notifications-wrapper">...</div>`: Required for the `Note` module to function.
+
+The default interface uses the `save` passage and the `Dialog` system to provide a way to save and load the game. If you are creating your own `save` and `load` interface, you may delete `./data/passages/save.html` and `./data/passages/save.js`.

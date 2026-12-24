@@ -12,10 +12,11 @@ export class Quest {
         });
         const quest = new Quest({
             uid,
-            stage: options.stage ?? 0,
-            hidden: options.hidden ?? false,
-            complete: options.complete ?? false,
-            autoHandle: options.autoHandle ?? false
+            stage: 0,
+            hidden: false,
+            complete: false,
+            autoHandle: false,
+            ...options
         });
         CORE.State.quests.set(uid, quest);
         return quest;
@@ -24,7 +25,7 @@ export class Quest {
     static handleAll(force = false) {
         for (const uid of questHandlers.keys()) {
             const quest = Quest.get(uid);
-            if ((quest.autoHandle || force) && !quest.complete) quest.handle();
+            if ((quest.autoHandle || force) && !quest.complete) quest.handle(quest);
         }
     }
     static getQuestsAll() {
@@ -54,7 +55,7 @@ export class Quest {
 classes.Quest = {
     name: "Quest",
     test: value => value instanceof Quest,
-    serialize: value => value,
+    serialize: value => ({ ...value }),
     revive: data => new Quest(data)
 };
 

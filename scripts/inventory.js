@@ -76,6 +76,6 @@ class Item {
 classes.Item = {
     name: "Item",
     test: value => value instanceof Item,
-    serialize: value => value,
+    serialize: value => ({ ...value }),
     revive: data => new Item(data)
 };
